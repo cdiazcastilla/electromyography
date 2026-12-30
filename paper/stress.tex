@@ -1,0 +1,268 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,bm,graphicx,booktabs,caption,mathtools,array,placeins,enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks,allcolors=teal!70!black]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}\newtheorem{remark}{Remark}
+\newcommand{\Pp}{\mathcal{P}_p}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{^{\!\top}}
+\renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.7}\renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.85}\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+\DeclareMathOperator{\tr}{tr}\DeclareMathOperator{\GL}{GL}\DeclareMathOperator{\Var}{Var}\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\diag}{diag}
+\input{generated-stress/numbers}
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1.tex }\makeatother
+\hypersetup{pdftitle={Mental Stress From Wrist Electrodermal Activity in Unseen People},pdfauthor={Carlos Diaz}}
+\title{\bfseries Mental Stress From Wrist Electrodermal Activity in Unseen People: Certified Decomposition, Personal Baselines and Conformal Refusal}
+\author{Carlos Diaz\\[2pt]\normalsize Independent researcher, Barranquilla, Colombia\\\normalsize\href{https://github.com/cdiazcastilla/electromyography}{github.com/cdiazcastilla/electromyography}}
+\date{\normalsize Preprint. Not peer reviewed.}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent
+Electrodermal activity (EDA) follows the sympathetic nervous system, but its level differs greatly between people and it also rises with physical effort. I ask whether wrist EDA alone separates demanding mental tasks from calm rest in people the model has never seen, and whether the model can recognise when it should not answer. The method has three parts: a convex decomposition of the signal solved to a certified error, a linear model that personalizes with a short baseline, and conformal prediction in which people, not signal windows, are the exchangeable units. All choices were made on 18 recordings of a public dataset. The plan and code were then published, and the second cohort (16 people, other protocol) was opened, with the planned analysis run once. The mean area under the ROC curve (AUC) was \Auc{} (95\,\% interval \AucLo--\AucHi, $p=\AucP$), but it ranged from \AucMin{} to \AucMax{} between people. Fitted personalization did not beat simple subtraction of the baseline. With conformal limits carried over from the first cohort, the model answered \Answered\,\% of windows and \AnsAcc\,\% of these answers were correct. Two results limit any practical use: arm movement alone also separated the states (AUC \Move), and the model labelled \Alarm\,\% of cycling windows as a mental task. EDA alone supports statements about arousal, not about its cause.
+\end{abstract}
+
+\section{Introduction}
+Sweat glands of the skin are driven by the sympathetic nervous system. Electrodermal activity, measured as skin conductance, is therefore a classical index of arousal~\cite{boucsein}. A wristband can record it all day, which makes it attractive for monitoring stress, and for assistive technology in which a person cannot easily report how they feel.
+
+Three difficulties stand in the way. First, conductance mixes a slow level with fast responses that overlap. Second, people differ: the median conductance in the data used here varies by more than a factor of one hundred, so a limit that fits one person is useless for another. Third, a model tested on people it has seen in training looks better than it is. Generalization to new people and new studies is a known weakness of the field~\cite{vos}.
+
+The dataset studied here~\cite{hongn,hongndata} was published with an accuracy of 93\,\% for stress against rest. That figure uses heart rate, movement and EDA together, ten-fold cross-validation on segments, and normalization within each participant. The publication does not state that the folds were separated by person. This paper asks a narrower and harder question: what remains with \emph{EDA only}, for \emph{new people}, in a \emph{different protocol}?
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A sparse decomposition of EDA with a computable bound on its numerical error and a condition for finding no response at all (Propositions~\ref{prop:gap} and~\ref{prop:null}).
+\item An analysis of personalization that contains ``ignore the person'' and ``subtract the baseline'' as special cases and states what each can and cannot improve (Propositions~\ref{prop:person} and~\ref{prop:blind}).
+\item Refusal with a finite-sample guarantee over people (Proposition~\ref{prop:hcp}), tested when the limits move to another cohort.
+\item A test on a cohort opened only after the plan and code were public, with negative results reported.
+\end{enumerate}
+The components build on known ideas: sparse non-negative deconvolution of EDA~\cite{greco,hernando,amin}, linear discriminants, and conformal prediction for grouped data~\cite{dunn,lee}.
+
+\section{Data}\label{sec:data}
+The dataset contains recordings of healthy volunteers with a wristband (Empatica E4) that measures EDA at 4\,Hz. In the stress session, demanding tasks alternate with rest: a Stroop test (first cohort only), mental arithmetic under time pressure, defending a real and then an opposite opinion, and serial subtraction. The participants reported their stress on a numerical scale after each phase. On another day most of them completed a cycling session of increasing load. No new recordings were made.
+
+The two cohorts differ in more than one way. The first (S01--S18) is male. The second (f01--f18) is female except for one person, had no Stroop test, had longer rests with a relaxing video, and was supervised remotely. A difference between cohorts can therefore not be assigned to any single factor. For the present purpose the change is useful, because it resembles the step from one study to the next.
+
+Two people of the second cohort were excluded in the plan: f13, whose band fitted badly, and f14, whose recording is split into two files. The authors of the data also set f07 aside because a cover was left on the band; it covered the optical and temperature sensors but not the EDA electrodes, so f07 was kept. Signals are cut into windows of 30\,s. \emph{Task} windows cover all tasks. \emph{Calm} windows cover the second half of each rest, as in~\cite{hongn}. The initial baseline is used only to personalize. This gives \TrCalm{} calm and \TrTask{} task windows in the first cohort, and \WinCalm{} and \WinTask{} in the second.
+
+\begin{figure}[!htb]\centering\includegraphics[width=\linewidth]{generated-stress/trace}
+\caption{Stress session of participant S14 (first cohort), chosen because its responses are easy to see. Shaded: tasks. Top: conductance and its estimated tonic part. Bottom: estimated sparse driver. Derived from~\cite{hongndata}, CC BY 4.0.}\label{fig:trace}\end{figure}
+
+\begin{table}[!htb]\centering\small\caption{Notation.}\label{tab:notation}
+\begin{tabular}{ll}\toprule Symbol&Meaning\\\midrule
+$y\in\R^n$&recorded conductance, 4 samples per second\\
+$B,\theta$&spline basis and coefficients of the tonic part\\
+$h,K,r$&response shape, convolution with it, sparse driver\\
+$Q,\lambda$&projection that removes splines, penalty on the driver\\
+$P,D,\vartheta$&primal objective, dual objective, dual variable\\
+$x,b\in\R^d$&features of a window, mean features of the baseline ($d=4$)\\
+$s,\mu_s,m_0$&state, its mean, mean baseline of the population\\
+$A,A^\star,\hat A$&personalization matrix, its best value, its estimate\\
+$R,\Delta$&residual covariance, separation between states\\
+$\sigma_k,p_k,\Gamma,\alpha$&nonconformity to state $k$, its $p$-value, set of answers, error level\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Decomposition with a certificate}\label{sec:decomp}
+\subsection{Model}
+Let $y\in\R^n$ be the recorded conductance. It is modelled as
+\begin{equation}
+y=B\theta+Kr+\text{noise},\qquad r\ge0,
+\label{eq:model}\end{equation}
+where $B$ holds cubic splines with a knot every 20\,s (the tonic part), $r$ is a sparse driver, and $K$ is convolution with the biexponential response
+\[
+h(t)\propto e^{-t/\tau_1}-e^{-t/\tau_2},\qquad \tau_1=2\,\mathrm s,\quad\tau_2=0.75\,\mathrm s,
+\]
+scaled to a peak of one, so that $r$ is measured in \textmu S. Let $Q=I-B(B\T B)^{-1}B\T$ be the projection that removes the splines. Eliminating $\theta$ leaves one convex problem,
+\begin{equation}
+\min_{r\ge0}\;P(r),\qquad P(r)=\tfrac12\bigl\|Q(y-Kr)\bigr\|_2^2+\lambda\sum_{j=1}^{n}r_j .
+\label{eq:primal}\end{equation}
+
+\subsection{How exact is the solution?}
+\begin{proposition}[Certificate]\label{prop:gap}
+Let $\vartheta$ lie in the range of $Q$ and satisfy $K\T\vartheta\le\lambda$ in every component, and define
+\begin{equation}
+D(\vartheta)=\tfrac12\|Qy\|_2^2-\tfrac12\|Qy-\vartheta\|_2^2 .
+\label{eq:dual}\end{equation}
+Then every $r\ge0$ satisfies $P(r)-\min P\le P(r)-D(\vartheta)$.
+\end{proposition}
+\begin{proof}
+It suffices to show $D(\vartheta)\le P(r)$ for every $r\ge0$. Put $e=Q(y-Kr)$. Since $\vartheta=Q\vartheta$ and $r\ge0$,
+\[
+\vartheta\T(Qy-e)=\vartheta\T Kr\le\lambda\sum_jr_j .
+\]
+Therefore
+\begin{align*}
+P(r)&\ge\tfrac12\|e\|_2^2-\vartheta\T e+\vartheta\T Qy\\
+&\ge\vartheta\T Qy-\tfrac12\|\vartheta\|_2^2=D(\vartheta),
+\end{align*}
+where the second step minimises over $e$.
+\end{proof}
+A valid $\vartheta$ is obtained at any iteration by scaling the residual $e$ until $K\T\vartheta\le\lambda$. The problem is solved with an accelerated projected gradient method with restarts~\cite{beck}, which stops when the bound is below 0.1\,\% of $P(r)$. This was reached in every recording. One gradient costs $O(n)$ operations, because $K$ is a recursive filter of order two and $B\T B$ is banded.
+
+\subsection{How large must a response be?}
+\begin{proposition}[No false responses]\label{prop:null}
+The solution of \eqref{eq:primal} is $r=0$ if and only if $\max_j(K\T Qy)_j\le\lambda$. If $y$ is a spline of the model plus white Gaussian noise of standard deviation $\sigma$, and $\lambda\ge\sigma\|h\|_2\sqrt{2\log n}$, then
+\[
+\Pr(\hat r\ne0)\le\frac{1}{2\sqrt{\pi\log n}} .
+\]
+\end{proposition}
+\begin{proof}
+The gradient of the smooth part of $P$ at $r=0$ is $-K\T Qy$. For a convex problem on $r\ge0$, zero is optimal exactly when $\lambda-(K\T Qy)_j\ge0$ for all $j$. In the second case $Qy=Q\varepsilon$, and $(K\T Q\varepsilon)_j$ is Gaussian with standard deviation at most $\sigma\|h\|_2$. With $u=\sqrt{2\log n}$, the union bound and $\Pr(Z>u)\le e^{-u^2/2}/(u\sqrt{2\pi})$ give
+\[
+\Pr(\hat r\neq0)\le n\cdot\frac{e^{-u^2/2}}{u\sqrt{2\pi}}=\frac{1}{\sqrt{2\pi}\,\sqrt{2\log n}} ,
+\]
+which is the stated bound.
+\end{proof}
+For $n=6000$ samples (25 minutes) the bound is about 10\,\% for the whole recording. In practice $\sigma$ is estimated from second differences, and
+\begin{equation}
+\lambda=\max\bigl\{\hat\sigma\,\|h\|_2\sqrt{2\log n},\;0.01\,\text{\textmu S}\cdot\|h\|_2^2\bigr\}.
+\label{eq:lambda}\end{equation}
+The second term suppresses isolated responses with a peak below 0.01\,\textmu S. The exact noise model does not hold for a moving wrist, so the proposition motivates the choice of $\lambda$ and is not a guarantee for real recordings.
+
+\subsection{Features}
+Each window is described by $d=4$ numbers: the mean of the logarithm of the tonic level, its slope per minute, the logarithm of the driver mass per second, and the square root of the number of separate bursts of the driver. Logarithms use an offset of 0.05. The square root stabilizes the variance of counts.
+
+\section{Personalization}\label{sec:person}
+Let $b\in\R^d$ be the mean feature vector of the person's baseline, with population mean $m_0$, and let $x$ be a window in state $s$ (calm or task). For a matrix $A$, let
+\begin{equation}
+x=\mu_s+A(b-m_0)+\varepsilon .
+\label{eq:person}\end{equation}
+The choice $A=0$ ignores the person and $A=I$ subtracts the baseline. Between them lies the regression of $x$ on $b$. With $\Sigma_b$ the covariance of $b$ and $\Sigma_{xb}$ the covariance of $x$ and $b$ within a state,
+\begin{equation}
+A^\star=\Sigma_{xb}\Sigma_b^{-1}.
+\label{eq:astar}\end{equation}
+\begin{proposition}[Best personalization]\label{prop:person}
+Let $(x,b)$ have the same covariance in both states, and let $E[b]=m_0$ in both. Let $R(A)$ be the covariance of $\varepsilon$ and $\Delta(A)^2=(\mu_1-\mu_0)\T R(A)^{-1}(\mu_1-\mu_0)$. Then
+\begin{equation}
+R(A)=R(A^\star)+(A-A^\star)\,\Sigma_b\,(A-A^\star)\T ,
+\label{eq:loewner}\end{equation}
+so $\Delta(A)\le\Delta(A^\star)$ for every $A$. If $\varepsilon$ is Gaussian, the best linear score has $\mathrm{AUC}=\Phi\bigl(\Delta(A)/\sqrt2\bigr)$ over people and windows drawn at random, which is largest at $A^\star$.
+\end{proposition}
+\begin{proof}
+Write $\varepsilon_A=\varepsilon_{A^\star}-(A-A^\star)(b-m_0)$. By \eqref{eq:astar}, $\varepsilon_{A^\star}$ is uncorrelated with $b$, which gives \eqref{eq:loewner}. Hence $R(A)-R(A^\star)$ is positive semidefinite, matrix inversion reverses this order, and $\Delta(A)\le\Delta(A^\star)$. The score $(\mu_1-\mu_0)\T R^{-1}\varepsilon$ has variance $\Delta^2$ in both states and means $\Delta^2$ apart, so the difference of two independent scores is $\mathcal N(\Delta^2,2\Delta^2)$, which is positive with probability $\Phi(\Delta/\sqrt2)$.
+\end{proof}
+With 18 people $A^\star$ must be estimated with care. I use a ridge towards subtraction,
+\begin{equation}
+\hat A=(S_{xb}+\kappa D)(S_b+\kappa D)^{-1},\qquad D=\diag(S_b),\quad\kappa=0.3,
+\label{eq:ridge}\end{equation}
+where $S_b$ and $S_{xb}$ are sample covariances. The limits are regression ($\kappa=0$) and subtraction ($\kappa\to\infty$). The classifier is a linear discriminant on $x-\hat A(b-m_0)$ with equal class priors, in which every person and state has equal weight.
+
+\begin{proposition}[What the AUC within a person cannot see]\label{prop:blind}
+For a linear score $w\T\bigl(x-A(b-m_0)\bigr)$, the AUC computed within one person does not depend on $A$, given $w$.
+\end{proposition}
+\begin{proof}
+The term $w\T A(b-m_0)$ is the same number for all windows of the person. An AUC depends only on the order of the scores, which a constant does not change.
+\end{proof}
+Personalization thus moves the decision limit of a person. It changes the order of that person's windows only indirectly, through the direction $w$. The plan compared personalizations with the AUC within people, which is a blunt instrument for this purpose. I recognised this only after the test, and therefore add two measures that do see the offset: balanced accuracy, and the AUC between people, in which a task window of one person is compared with calm windows of others.
+
+\section{Refusal with a guarantee over people}\label{sec:conformal}
+Windows of one person resemble each other, so a guarantee must treat \emph{people} as the independent units. Let $\sigma_k(x)=-\log P(k\mid x)$ measure how poorly a window fits state $k$, for a model trained on other people. Let calibration person $i=1,\dots,n$ have $N_i$ windows of true state $k$ with values $\sigma_{ij}$. Following~\cite{lee}, every person receives the same total weight:
+\begin{equation}
+p_k(x)=\frac{1}{n+1}\biggl[\,1+\sum_{i=1}^{n}\frac{1}{N_i}\sum_{j=1}^{N_i}\mathbf 1\{\sigma_{ij}\ge\sigma_k(x)\}\biggr].
+\label{eq:pvalue}\end{equation}
+The answer is the set $\Gamma(x)=\{k:p_k(x)>\alpha\}$. The model \emph{answers} if the set holds exactly one state and otherwise refuses.
+\begin{proposition}[Coverage for a new person]\label{prop:hcp}
+Let the calibration people and the new person be exchangeable, each together with all their windows of state $k$. For a window $X$ drawn at random among the new person's windows of state $k$, $\Pr\bigl(k\in\Gamma(X)\bigr)\ge1-\alpha$. No assumption is made about dependence between windows of one person.
+\end{proposition}
+\begin{proof}
+Number the new person $n+1$ and give window $j$ of person $i$ the mass $1/\bigl((n+1)N_i\bigr)$. Let $F(s)$ be the total mass of windows with value at least $s$. In \eqref{eq:pvalue} the mass of the new person is replaced by its maximum, $1/(n+1)$, so $p_k(x)\ge F(\sigma_k(x))$. The windows with $F(\sigma_{ij})\le\alpha$ have total mass at most $\alpha$: if $s$ is the smallest value among them, their mass is at most $F(s)\le\alpha$. Given the unordered collection of the $n+1$ people, exchangeability makes the new person each of them with probability $1/(n+1)$, so $X$ is a draw from this mass. Hence $\Pr(p_k(X)\le\alpha)\le\alpha$.
+\end{proof}
+\begin{remark}\label{rem:loo}
+The same argument has a consequence for evaluation. If each of $n+1$ people is left out in turn, with the same model, the coverage averaged over people is at least $1-\alpha$ \emph{by arithmetic}, whatever the data. Such an average is not evidence that the method works. Limits carried over from the first cohort have no such guarantee, for two reasons: the cohorts need not be exchangeable, and their calibration values come from models trained without the person in question, not from the final model. Their coverage is therefore an empirical question. The informative results are how often the model answers, how coverage varies between people, and what happens when the limits come from \emph{another} cohort, where exchangeability may fail.
+\end{remark}
+
+\section{Protocol}\label{sec:protocol}
+\paragraph{Order of events.} Features, $\kappa$ and all other settings were chosen on the first cohort. All variants tried there gave a mean AUC between 0.68 and 0.74, so the features and method planned at the start were kept. The plan and code were then committed to the public repository (commit \texttt{6a424b2}). Only afterwards were the recordings of the second cohort extracted from the archive, and the planned analysis was run once. The protocol, demographic table and self-reports of that cohort, and the paper of the dataset, had been read before.
+\paragraph{Primary question.} Is the mean within-person AUC, task against calm, above 0.5 in the second cohort? The test is a two-sided exact sign-flip test over people. The interval is a bootstrap over people. This is the primary question of the written plan. The output of the code in the same commit still carried the label ``primary'' on the comparison of two personalizations, a secondary question of the plan; that result is negative and is reported in Section~\ref{sec:personres}.
+\paragraph{Secondary questions.} These concern personalization, conformal coverage ($\alpha=0.2$, also 0.1 and 0.3), cycling, movement, and self-reported stress. Their $p$-values are not corrected for multiplicity.
+\paragraph{Exploratory analyses.} Matching for movement, the AUC between people, the comparison of balanced accuracy, the spread of coverage and the relation to conductance level were added after the results were known and are marked as such.
+
+\section{Results}\label{sec:results}
+\subsection{Primary result}
+The mean AUC in the second cohort was \Auc{} (interval \AucLo--\AucHi, $p=\AucP$), close to the \DevAuc{} obtained in the first cohort by leaving out one person at a time. The answer to the primary question is yes. The spread between people is the more important message (Figure~\ref{fig:people}). Several people are separated almost perfectly, while \AucBelow{} of 16 have an AUC of at most 0.6. Balanced accuracy was \Balanced\,\%.
+\begin{figure}[!htb]\centering\includegraphics[width=\linewidth]{generated-stress/people}
+\caption{Separation of task and calm for each person with EDA only. Dashed: chance. Orange: mean.}\label{fig:people}\end{figure}
+
+\subsection{Personalization}\label{sec:personres}
+The fitted matrix keeps most of the baseline level and driver mass (diagonal \ALevel{} and \AMass) and little of the slope (\ASlope), as expected: a slope during the baseline says little about a person. Fitting did not improve the within-person AUC over subtraction: better in \Better, worse in \Worse{} and equal in \Ties{} people ($p=\FitP$). Proposition~\ref{prop:blind} explains why this measure can hardly differ. Balanced accuracy did not differ either ($p=\BalP$, exploratory). The AUC between people was highest for the fitted version (Table~\ref{tab:personal}), in the direction of Proposition~\ref{prop:person}, but this was not tested. Subtraction is a sound default at this sample size.
+\begin{table}[!htb]\centering\small\caption{Three personalizations. $\Delta$: fitted separation in the training data. AUC within: mean over people, first cohort (left out in turn) and second cohort. AUC between and balanced accuracy: second cohort, exploratory comparison.}\label{tab:personal}
+\begin{tabular}{lrrrrr}\toprule&&\multicolumn{2}{c}{AUC within}&AUC&Balanced\\\cmidrule(lr){3-4}&$\Delta$&first&second&between&accuracy (\%)\\\midrule
+\tabinput{generated-stress/personal}\bottomrule\end{tabular}\end{table}
+
+\subsection{Refusal}
+\begin{table}[!htb]\centering\small\caption{Conformal prediction in the second cohort. Coverage and share answered are means over people (\%). Right: correct answers among windows with a single answer.}\label{tab:conformal}
+\begin{tabular}{rlrrrrr}\toprule&&\multicolumn{2}{c}{Coverage}&&\multicolumn{2}{c}{Right}\\\cmidrule(lr){3-4}\cmidrule(lr){6-7}Goal&Limits from&calm&task&Answered&count&\%\\\midrule
+\tabinput{generated-stress/conformal}\bottomrule\end{tabular}\end{table}
+Limits from the first cohort reached the goal in the second at all three levels, although no theorem ensures it (Table~\ref{tab:conformal}). For a goal of 80\,\%, coverage was \CovCalm\,\% for calm and \CovTask\,\% for task. The limits were too careful rather than too loose. The coverage with limits from the same cohort is shown for completeness; by Remark~\ref{rem:loo} it could not fall below the goal.
+
+With transferred limits the model answered \Answered\,\% of windows, and \AnsRight{} of \AnsN{} answers were right (\AnsAcc\,\%). Forced to answer always, it was right in \Forced\,\% of windows, against \MajorityPct\,\% for a rule that always says ``calm''. The two kinds of answer are not equally reliable: ``calm'' was right in \SayCalm{} cases (\SayCalmPct\,\%) and ``task'' in \SayTask{} (\SayTaskPct\,\%).
+
+Figure~\ref{fig:refusal} (left) shows that refusal differs between people as it should: the model mostly stayed silent for four people whose AUC was low or moderate. It is not a complete protection. In \CovLow{} people coverage of one state was below 80\,\%, and in f09 both of the two answers were wrong. Coverage is a statement about the average over people, not about each person.
+\begin{figure}[!htb]\centering\includegraphics[width=\linewidth]{generated-stress/refusal}
+\caption{Second cohort. Left: answers per person with limits from the first cohort ($\alpha=0.2$). Right: model with three states, mean over \RideN{} people; rows sum to 100\,\%.}\label{fig:refusal}\end{figure}
+
+\subsection{Stress or exercise?}
+The two-state model had never seen exercise. Applied to the loaded part of the cycling session, it called \Alarm\,\% of windows ``task''. A wristband that reports stress from EDA alone would therefore raise the alarm during most of a bicycle ride.
+
+Adding cycling as a third state helps only in part. Task and cycling were separated above chance (AUC \TaskEx, $p=\TaskExP$, \RideN{} people), but the three-state model recognised only \TaskRecall\,\% of task windows and called \TaskCalm\,\% of them calm (Figure~\ref{fig:refusal}, right). The sessions took place on different days, so part of the separation may reflect the day and not the activity.
+\begin{table}[!htb]\centering\small\caption{Cycling in the second cohort. AUC from the three-state model; false alarms: cycling windows that the two-state model calls ``task''.}\label{tab:exercise}
+\begin{tabular}{lrrr}\toprule&Calm/cycling AUC&Task/cycling AUC&False alarms (\%)\\\midrule
+\tabinput{generated-stress/exercise}\bottomrule\end{tabular}\end{table}
+
+\subsection{Is it only the arm?}
+Many tasks were answered aloud, and speaking people move. The variation of acceleration alone separated the states with an AUC of \Move{} ($p=\MoveP$). EDA was higher, but not demonstrably so ($p=\MoveDiffP$). Two exploratory checks suggest that EDA adds information of its own. The people in whom EDA works are not those in whom movement works (rank correlation $\MoveRho$). And when task windows are compared only with calm windows of nearly the same movement, the mean AUC of the EDA score remains \Matched{} ($p=\MatchedP$).
+
+\subsection{Does it follow what people report?}
+Within each person, the mean score of a phase was compared with the reported stress. The mean rank correlation was \Rep{} and it was positive in \RepPos{} of 16 people ($p=\RepP$). The relation is weak. Phases with and without tasks differ in both quantities, so the correlation is not independent of the primary result.
+
+\subsection{Who can be measured? (exploratory)}
+Over both cohorts, people with higher conductance tended to have a higher AUC, but the relation was weak (rank correlation \LevelRho, $p=\LevelP$). The level alone does not tell in advance for whom the method works.
+
+\section{Discussion}
+\paragraph{What the result means.} A model trained on 18 men in one protocol separated mental tasks from calm in 16 other people, nearly all women, in another protocol, with a similar AUC. The effect is moderate. It is well below the published 93\,\%~\cite{hongn}, which was obtained with more signals and a different validation, so the two numbers do not measure the same thing.
+
+\paragraph{Arousal is not stress.} The cycling result is a matter of physiology and not of tuning: sweat glands serve emotion and cooling. Refusal does not repair this by itself, because conformal prediction only covers states represented in the calibration data. A system that claims to detect stress needs at least heart rate and movement as context.
+
+\paragraph{Use for people who cannot report.} The clinical motivation calls for particular care. The sympathetic skin response of the palm was absent in complete spinal cord injury above T6~\cite{cariga}. For such a person the correct output is ``no information'', and a model tested only in healthy volunteers cannot show that it would say so.
+
+\paragraph{Limitations.}
+\begin{itemize}
+\item The participants were healthy and young, and stress was induced in a laboratory. Nothing here is a clinical result.
+\item The device is a weak point. One comparison with a laboratory system found that the same wristband did not give reliable EDA~\cite{milstein}.
+\item Order effects cannot be excluded: tasks and rests followed in a fixed order.
+\item The decomposition uses the whole recording, so the method as tested is not a real-time method.
+\item With 16 people, the interval of the mean AUC is still wide (\AucLo--\AucHi).
+\item The response shape is fixed and equal for everyone, although it varies between people~\cite{amin}.
+\end{itemize}
+
+\paragraph{Next steps.} (i)~A causal version of the decomposition. (ii)~Heart rate and movement as context, with exercise in the calibration data. (iii)~Physiological models for the timing of responses, such as the inverse Gaussian model of~\cite{subramanian}. (iv)~A study with clinical partners, under ethics approval, that first establishes for whom the signal exists.
+
+\section*{Reproducibility and disclosure}
+Code, plan, tests and result files: \url{https://github.com/cdiazcastilla/electromyography}. The recordings are available from their authors under CC BY 4.0~\cite{hongndata} (version 1.0.0 was used) and are not redistributed; those authors are not involved in this work. Software, analysis and text were prepared with the assistance of an AI system (Claude, Anthropic) under the author's direction. This work received no funding. It is not a medical device and makes no diagnostic claim. A companion preprint in the same repository studies muscle signals after spinal cord injury.
+
+\section*{Author background}
+The author is an electronic and telecommunications engineer working in machine learning. This paper brings two earlier lines of work to electrodermal signals, a new field for the author. At Henko AI (October 2024 to September 2025) the author built and tuned health-monitoring models from sensor data. In DeeprVoice (\url{https://deeprvoice.com}), an assistive-communication application for people who have lost their voice, the author developed a personal lip reader in which each user trains an individual model and thresholds calibrated by leave-one-out validation decide when it should not answer. The questions of this paper, personal calibration and justified refusal, come from that work.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem{boucsein} W.~Boucsein, D.~C. Fowles, S.~Grimnes, et al. Publication recommendations for electrodermal measurements. \emph{Psychophysiology}, 49(8):1017--1034, 2012. \href{https://doi.org/10.1111/j.1469-8986.2012.01384.x}{doi:10.1111/j.1469-8986.2012.01384.x}
+\bibitem{vos} G.~Vos, K.~Trinh, Z.~Sarnyai and M.~Rahimi Azghadi. Generalizable machine learning for stress monitoring from wearable devices: a systematic literature review. \emph{Int. J. Med. Inform.}, 173:105026, 2023. \href{https://doi.org/10.1016/j.ijmedinf.2023.105026}{doi:10.1016/j.ijmedinf.2023.105026}
+\bibitem{hongn} A.~Hongn, F.~Bosch, L.~E. Prado, J.~M. Ferr\'andez and M.~P. Bonomini. Wearable physiological signals under acute stress and exercise conditions. \emph{Sci. Data}, 12:520, 2025. \href{https://doi.org/10.1038/s41597-025-04845-9}{doi:10.1038/s41597-025-04845-9}
+\bibitem{hongndata} A.~Hongn, F.~Bosch, L.~E. Prado and M.~P. Bonomini. Wearable device dataset from induced stress and structured exercise sessions, version 1.0.0. Zenodo, 2024. CC BY 4.0. \href{https://doi.org/10.5281/zenodo.13993658}{doi:10.5281/zenodo.13993658}
+\bibitem{greco} A.~Greco, G.~Valenza, A.~Lanata, E.~P. Scilingo and L.~Citi. cvxEDA: a convex optimization approach to electrodermal activity processing. \emph{IEEE Trans. Biomed. Eng.}, 63(4):797--804, 2016. \href{https://doi.org/10.1109/TBME.2015.2474131}{doi:10.1109/TBME.2015.2474131}
+\bibitem{hernando} F.~Hernando-Gallego, D.~Luengo and A.~Art\'es-Rodr\'iguez. Feature extraction of galvanic skin responses by nonnegative sparse deconvolution. \emph{IEEE J. Biomed. Health Inform.}, 22(5):1385--1394, 2018. \href{https://doi.org/10.1109/JBHI.2017.2780252}{doi:10.1109/JBHI.2017.2780252}
+\bibitem{amin} M.~R. Amin and R.~T. Faghih. Sparse deconvolution of electrodermal activity via continuous-time system identification. \emph{IEEE Trans. Biomed. Eng.}, 66(9):2585--2595, 2019. \href{https://doi.org/10.1109/TBME.2019.2892352}{doi:10.1109/TBME.2019.2892352}
+\bibitem{dunn} R.~Dunn, L.~Wasserman and A.~Ramdas. Distribution-free prediction sets for two-layer hierarchical models. \emph{J. Amer. Statist. Assoc.}, 118(544):2491--2502, 2023. \href{https://doi.org/10.1080/01621459.2022.2060112}{doi:10.1080/01621459.2022.2060112}
+\bibitem{lee} Y.~Lee, R.~F. Barber and R.~Willett. Distribution-free inference with hierarchical data. arXiv preprint, 2023. \href{https://arxiv.org/abs/2306.06342}{arXiv:2306.06342}
+\bibitem{beck} A.~Beck and M.~Teboulle. A fast iterative shrinkage-thresholding algorithm for linear inverse problems. \emph{SIAM J. Imaging Sci.}, 2(1):183--202, 2009. \href{https://doi.org/10.1137/080716542}{doi:10.1137/080716542}
+\bibitem{cariga} P.~Cariga, M.~Catley, C.~J. Mathias, G.~Savic, H.~L. Frankel and P.~H. Ellaway. Organisation of the sympathetic skin response in spinal cord injury. \emph{J. Neurol. Neurosurg. Psychiatry}, 72(3):356--360, 2002. \href{https://doi.org/10.1136/jnnp.72.3.356}{doi:10.1136/jnnp.72.3.356}
+\bibitem{milstein} N.~Milstein and I.~Gordon. Validating measures of electrodermal activity and heart rate variability derived from the Empatica E4 utilized in research settings that involve interactive dyadic states. \emph{Front. Behav. Neurosci.}, 14:148, 2020. \href{https://doi.org/10.3389/fnbeh.2020.00148}{doi:10.3389/fnbeh.2020.00148}
+\bibitem{subramanian} S.~Subramanian, R.~Barbieri and E.~N. Brown. Point process temporal structure characterizes electrodermal activity. \emph{Proc. Natl. Acad. Sci. USA}, 117(42):26422--26428, 2020. \href{https://doi.org/10.1073/pnas.2004403117}{doi:10.1073/pnas.2004403117}
+\end{thebibliography}
+\end{document}

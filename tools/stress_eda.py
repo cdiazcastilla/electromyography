@@ -367,7 +367,7 @@ def test(root):
         conf = np.concatenate([np.exp(L[h][p["name"]]).max(1) for p in n2]).mean()
         out[h] = {"auc": a, "devAuc": dev, "balanced": [float(b) for b in bal], "confidence": float(conf), "vsChance": sign_flip(np.array(a) - 0.5),
                   "distance": models[h].distance(), "A": models[h].A.tolist()}
-    out["primary"] = {"p": sign_flip(np.array(out["fitted"]["auc"]) - out["subtract"]["auc"]),
+    out["fittedVsSubtract"] = {"p": sign_flip(np.array(out["fitted"]["auc"]) - out["subtract"]["auc"]),
                       "better": int(np.sum(np.array(out["fitted"]["auc"]) > out["subtract"]["auc"])), "worse": int(np.sum(np.array(out["fitted"]["auc"]) < out["subtract"]["auc"]))}
     out["movement"] = motion(n2, t2)
     neg = lambda d: {k: -v for k, v in d.items()}

@@ -8,6 +8,8 @@ Reading intention from muscle signals (EMG) and arousal from skin conductance (E
 
 **Read the paper: [Session Drift and Calibrated Refusal in Riemannian Decoding of Surface EMG After Spinal Cord Injury](paper/paper.pdf)** (preprint, not peer reviewed).
 
+**Second paper: [Mental Stress From Wrist Electrodermal Activity in Unseen People](paper/stress.pdf)** (preprint, not peer reviewed).
+
 ## The questions
 
 1. **Which movement did the person attempt?** Each attempt becomes a covariance matrix, treated as a point on a curved space where distance does not change when electrodes are re-gained or mixed.
@@ -33,6 +35,15 @@ Eight people with spinal cord injury, public recordings. One person was used for
 - **A one-channel threshold is not enough** for these recordings. It works well in simulation and poorly here, because the muscle often stays active between attempts.
 - In simulation, squeeze rhythms gave no wrong command in 1,600 attempts, but frequent spasms alone still triggered about six per hour.
 
+### Skin conductance: mental tasks against rest
+
+Healthy volunteers, public wrist recordings. The method was chosen on 18 people. The [plan](docs/STRESS-PLAN.md) and code were published before the second group of 16 was opened.
+
+- **It carries over to new people, moderately**: mean AUC 0.75 (95 % interval 0.66 to 0.84), from 0.40 in one person to 1.00 in another.
+- **Refusal helps**: the model answered 53 % of the windows, and 87 % of those answers were correct (79 % when forced to answer always).
+- **Fitted personalization did not beat subtracting the baseline** (p = 0.72).
+- **It cannot tell the cause.** Without exercise in its training data, it labelled 73 % of cycling windows as a mental task. Arm movement alone also separated tasks from rest (AUC 0.66).
+
 Full tables: [validation report](docs/VALIDATION.md). Sources and limits: [scientific basis](docs/SCIENCE.md). Next: [proposed studies](docs/STUDY-PLAN.md).
 
 ## Try the demo
@@ -47,7 +58,8 @@ Open [`dist/demo.html`](dist/demo.html) in a browser. It is one file and works o
 | Skin conductance: quality, deconvolution, personal baseline | `src/eda/` |
 | Covariance geometry and movement patterns | `tools/geometry_sci.py`, `tools/patterns-sci.py` |
 | Drift, sequential alignment, temperature scaling | `tools/explore_sci.py` |
-| Paper source | `paper/` |
+| Mental tasks against rest from skin conductance | `tools/stress_eda.py`, `tools/stress_explore.py` |
+| Paper sources | `paper/` |
 | Gaze binding, presence check | `src/security/` |
 | Motor-unit and sudomotor simulators | `src/sim/` |
 
@@ -68,6 +80,12 @@ For the spinal cord injury analysis, download `S1.zip` to `S8.zip` from [Zenodo]
 PYTHON=python3 tools/run-sci.sh FOLDER_WITH_ZIPS WORK_FOLDER && npm run report
 ```
 
+For the skin conductance study, unpack `Wearable_Dataset.rar` from [Zenodo](https://doi.org/10.5281/zenodo.13993658) and put `Stress_Level_v1.csv` and `Stress_Level_v2.csv` in the same folder, then:
+
+```bash
+python -I tools/stress_eda.py DATASET_FOLDER test && python -I tools/stress_explore.py DATASET_FOLDER && python paper/build_stress.py DATASET_FOLDER
+```
+
 ## Author
 
 **Carlos Diaz**, electronic and telecommunications engineer and machine learning engineer, Barranquilla, Colombia · [GitHub](https://github.com/cdiazcastilla) · [LinkedIn](https://linkedin.com/in/cdiazcastilla)
@@ -79,4 +97,8 @@ Earlier work this project builds on:
 
 ## Data credit
 
-Ceradini M. et al., *Easy-to-use EMG system to decode hand movements in people with spinal cord injury*, 2026. [Article](https://doi.org/10.1088/1741-2552/ae90ec), [data](https://doi.org/10.5281/zenodo.17611318), CC BY 4.0. The authors are not involved in this project.
+Ceradini M. et al., *Easy-to-use EMG system to decode hand movements in people with spinal cord injury*, 2026. [Article](https://doi.org/10.1088/1741-2552/ae90ec), [data](https://doi.org/10.5281/zenodo.17611318), CC BY 4.0.
+
+Hongn A. et al., *Wearable Physiological Signals under Acute Stress and Exercise Conditions*, 2025. [Article](https://doi.org/10.1038/s41597-025-04845-9), [data](https://doi.org/10.5281/zenodo.13993658), CC BY 4.0.
+
+The authors of these datasets are not involved in this project.
