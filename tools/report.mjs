@@ -26,7 +26,7 @@ mkdirSync(new URL('docs/figures/', root), { recursive: true });
   const X = (a) => 80 + a * 600, Y = (p) => 260 - p * 190;
   const grid = [0, 0.5, 1].map((p) => `<path d="M80 ${Y(p)}H680" stroke="#e3e3e3"/><text x="70" y="${Y(p) + 5}" text-anchor="end" fill="${SOFT}">${100 * p} %</text>`).join('');
   const c = R.eda.curve;
-  const marks = c.map((d) => `<path d="M${X(d.arousal)} ${Y(d.elevated.ci[0])}V${Y(d.elevated.ci[1])}" stroke="${BLUE}" stroke-width="2"/><circle cx="${X(d.arousal)}" cy="${Y(d.elevated.p)}" r="5" fill="${BLUE}" stroke="#fff" stroke-width="2"/><text x="${X(d.arousal) + 10}" y="${Y(d.elevated.p) + 20}" fill="${INK}">${pct(d.elevated.p, 0)}</text><text x="${X(d.arousal)}" y="284" text-anchor="middle" fill="${SOFT}">${100 * d.arousal} %</text>`).join('');
+  const marks = c.map((d) => `<path d="M${X(d.arousal)} ${Y(d.elevated.ci[0])}V${Y(d.elevated.ci[1])}" stroke="${BLUE}" stroke-width="2"/><circle cx="${X(d.arousal)}" cy="${Y(d.elevated.p)}" r="5" fill="${BLUE}" stroke="#fff" stroke-width="2"/><text x="${X(d.arousal) + 10}" y="${Y(d.elevated.p) - 14}" text-anchor="middle" dx="-16" fill="${INK}">${pct(d.elevated.p, 0)}</text><text x="${X(d.arousal)}" y="284" text-anchor="middle" fill="${SOFT}">${100 * d.arousal} %</text>`).join('');
   writeFileSync(new URL('docs/figures/arousal.svg', root), svg(760, 320, 'Share of simulated people flagged as elevated, by arousal (95 % CI)', `${grid}<polyline points="${c.map((d) => `${X(d.arousal)},${Y(d.elevated.p)}`).join(' ')}" fill="none" stroke="${BLUE}" stroke-width="2"/>${marks}<text x="380" y="308" text-anchor="middle" fill="${SOFT}">simulated arousal</text>`));
 }
 
