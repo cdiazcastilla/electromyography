@@ -1,0 +1,237 @@
+{
+ "S1": {
+  "open_close": {
+   "classes": 2,
+   "excluded": 0,
+   "blocks": {
+    "correct": 30,
+    "n": 30,
+    "p": 0.001996007984031936
+   },
+   "nextSession": {
+    "correct": 10,
+    "n": 10,
+    "p": 0.003992015968063872
+   }
+  },
+  "single_fingers": {
+   "classes": 4,
+   "excluded": 0,
+   "blocks": {
+    "correct": 45,
+    "n": 60,
+    "p": 0.001996007984031936
+   },
+   "nextSession": {
+    "correct": 9,
+    "n": 20,
+    "p": 0.015968063872255488
+   }
+  }
+ },
+ "S2": {
+  "open_close": {
+   "classes": 2,
+   "excluded": 0,
+   "blocks": {
+    "correct": 29,
+    "n": 30,
+    "p": 0.001996007984031936
+   },
+   "nextSession": {
+    "correct": 9,
+    "n": 10,
+    "p": 0.005988023952095809
+   }
+  },
+  "single_fingers": {
+   "classes": 4,
+   "excluded": 1,
+   "blocks": {
+    "correct": 40,
+    "n": 43,
+    "p": 0.001996007984031936
+   },
+   "nextSession": {
+    "correct": 11,
+    "n": 12,
+    "p": 0.001996007984031936
+   }
+  }
+ },
+ "S3": {
+  "open_close": {
+   "classes": 2,
+   "excluded": 0,
+   "blocks": {
+    "correct": 22,
+    "n": 27,
+    "p": 0.001996007984031936
+   },
+   "nextSession": {
+    "correct": 6,
+    "n": 10,
+    "p": 0.2554890219560878
+   }
+  },
+  "single_fingers": {
+   "classes": 4,
+   "excluded": 0,
+   "blocks": {
+    "correct": 54,
+    "n": 60,
+    "p": 0.001996007984031936
+   },
+   "nextSession": {
+    "correct": 16,
+    "n": 20,
+    "p": 0.001996007984031936
+   }
+  }
+ },
+ "S4": {
+  "open_close": {
+   "classes": 2,
+   "excluded": 0,
+   "blocks": {
+    "correct": 30,
+    "n": 30,
+    "p": 0.001996007984031936
+   },
+   "nextSession": {
+    "correct": 10,
+    "n": 10,
+    "p": 0.003992015968063872
+   }
+  },
+  "single_fingers": {
+   "classes": 4,
+   "excluded": 0,
+   "blocks": {
+    "correct": 69,
+    "n": 72,
+    "p": 0.001996007984031936
+   },
+   "nextSession": {
+    "correct": 19,
+    "n": 32,
+    "p": 0.001996007984031936
+   }
+  }
+ },
+ "S5": {
+  "open_close": {
+   "classes": 2,
+   "excluded": 0,
+   "blocks": {
+    "correct": 20,
+    "n": 20,
+    "p": 0.001996007984031936
+   }
+  },
+  "single_fingers": {
+   "classes": 4,
+   "excluded": 0,
+   "blocks": {
+    "correct": 54,
+    "n": 72,
+    "p": 0.001996007984031936
+   },
+   "nextSession": {
+    "correct": 8,
+    "n": 32,
+    "p": 0.7724550898203593
+   }
+  }
+ },
+ "S6": {
+  "open_close": {
+   "classes": 2,
+   "excluded": 0,
+   "blocks": {
+    "correct": 30,
+    "n": 30,
+    "p": 0.001996007984031936
+   },
+   "nextSession": {
+    "correct": 10,
+    "n": 10,
+    "p": 0.001996007984031936
+   }
+  },
+  "single_fingers": {
+   "classes": 4,
+   "excluded": 0,
+   "blocks": {
+    "correct": 44,
+    "n": 72,
+    "p": 0.001996007984031936
+   },
+   "nextSession": {
+    "correct": 18,
+    "n": 32,
+    "p": 0.001996007984031936
+   }
+  }
+ },
+ "S7": {
+  "open_close": {
+   "classes": 2,
+   "excluded": 0,
+   "blocks": {
+    "correct": 30,
+    "n": 30,
+    "p": 0.001996007984031936
+   },
+   "nextSession": {
+    "correct": 10,
+    "n": 10,
+    "p": 0.001996007984031936
+   }
+  },
+  "single_fingers": {
+   "classes": 4,
+   "excluded": 1,
+   "blocks": {
+    "correct": 44,
+    "n": 71,
+    "p": 0.001996007984031936
+   },
+   "nextSession": {
+    "correct": 10,
+    "n": 31,
+    "p": 0.09780439121756487
+   }
+  }
+ },
+ "S8": {
+  "open_close": {
+   "classes": 2,
+   "excluded": 0,
+   "blocks": {
+    "correct": 24,
+    "n": 30,
+    "p": 0.001996007984031936
+   },
+   "nextSession": {
+    "correct": 5,
+    "n": 10,
+    "p": 0.7904191616766467
+   }
+  },
+  "single_fingers": {
+   "classes": 4,
+   "excluded": 0,
+   "blocks": {
+    "correct": 26,
+    "n": 72,
+    "p": 0.027944111776447105
+   },
+   "nextSession": {
+    "correct": 8,
+    "n": 32,
+    "p": 0.8143712574850299
+   }
+  }
+ }
+}

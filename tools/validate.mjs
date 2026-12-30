@@ -11,9 +11,8 @@ import { EdaSimulator, EDA_FS } from '../src/sim/eda.js';
 import { EmgClickDetector, EmgConditioner } from '../src/emg/detector.js';
 import { FatigueMonitor } from '../src/emg/fatigue.js';
 import { calibrateEmgFromSimulator, calibrateEdaFromSimulator } from '../src/calibration.js';
+import { RhythmBook, RhythmReader } from '../src/emg/rhythm.js';
 import { LivenessChallenge } from '../src/security/liveness.js';
-import { BankSession } from '../src/bank/session.js';
-import { Engine } from '../src/engine.js';
 import { mean, sd, median, quantile, wilson, poissonUpper } from '../src/dsp/stats.js';
 
 const SEED = 200000;
@@ -153,6 +152,42 @@ const parts = {
     });
   },
 
+  /** Rhythm commands from raw samples: right, ignored or wrong; and with spasms only. */
+  rhythm() {
+    const book = new RhythmBook({ lights: 'SSL', messages: 'LSS', music: 'SLS', home: 'LLL' }), codes = [...book.codes];
+    const people = 40, rows = [];
+    for (const [name, spread, gi] of [['Steady timing', 1, 0], ['Irregular timing (SD x 2)', 2, 1]]) {
+      let right = 0, ignored = 0, wrong = 0;
+      for (let s = 0; s < people; s++) {
+        const seed = SEED + 70100 + gi * 1000 + s, rng = new Random(seed), sim = new EmgSimulator({ seed });
+        const det = new EmgClickDetector(calibrateEmgFromSimulator(sim, 0.35));
+        for (let i = 0; i < 2000; i++) det.step(sim.step(0));
+        for (let k = 0; k < 20; k++) {
+          const [want, code] = codes[k % codes.length], reader = new RhythmReader(), plan = [];
+          for (const c of code) plan.push([Math.max(100, c === 'S' ? rng.normal(450, 100 * spread) : rng.normal(1900, 200 * spread)), 0.35], [Math.max(200, rng.normal(800, 150 * spread)), 0]);
+          plan.push([3500, 0]);
+          let got;
+          for (const [ms, drive] of plan) for (let i = 0; i < ms; i++) { reader.push(det.step(sim.step(drive))); const r = reader.tick(det.k, det.active); if (r && got === undefined) got = r.code && book.find(r.code); }
+          if (got === want) right++; else if (got) wrong++; else ignored++;
+        }
+      }
+      rows.push({ name, right: rate(right, people * 20), ignored, wrong: rate(wrong, people * 20) });
+    }
+    let fired = 0;
+    const minutes = 10;
+    for (let s = 0; s < 60; s++) {
+      const seed = SEED + 73100 + s, rng = new Random(seed), sim = new EmgSimulator({ seed }), det = new EmgClickDetector(calibrateEmgFromSimulator(sim, 0.2)), reader = new RhythmReader();
+      let left = 0, drive = 0;
+      for (let i = 0; i < minutes * 60000; i++) {
+        if (left <= 0 && rng.next() < 12 / 60000) { left = 1000 * Math.exp(rng.normal(Math.log(1), 0.8)); drive = rng.uniform(0.05, 0.6); }
+        reader.push(det.step(sim.step(left-- > 0 ? drive : 0)));
+        const r = reader.tick(det.k, det.active);
+        if (r?.code && book.find(r.code)) fired++;
+      }
+    }
+    return { rows, spasms: { perMinute: 12, hours: minutes, fired, perHour: fired / minutes, upper95: poissonUpper(fired, minutes) } };
+  },
+
   /** Presence check against an attacker and for an honest user. */
   liveness() {
     const n = 20000, rng = new Random(SEED + 70000), random = () => rng.next();
@@ -166,86 +201,6 @@ const parts = {
       ['Random spasms, 20 per min', count((c) => { for (let t = rng.exponential(3000); t < 10200; t += rng.exponential(3000)) c.onset(t); })],
       ['No activity', count(() => {})],
     ].map(([name, r]) => ({ name, ...r }));
-  },
-
-  /**
-   * Stress test of the whole flow with NO intention: gaze wanders over the
-   * options and click-like spasms arrive at random. Cancel buttons count too.
-   * Each layer is then removed to see what it is worth.
-   */
-  accidental() {
-    const variants = [
-      ['Full system', {}],
-      ['Without presence check', { noPresence: true }],
-      ['Without gaze settling (any glance counts)', { settleMs: 0 }],
-      ['Without presence check or 2nd confirmation', { noPresence: true, single: true }],
-      ['Dwell only: gaze alone selects after 1 s', { dwell: true }],
-    ];
-    return variants.map(([name, v], vi) => {
-      // Event driven: jump from one glance, spasm or deadline to the next.
-      const rng = new Random(SEED + 80000 + vi), random = () => rng.next(), hours = Number(process.env.HOURS ?? 1500), end = hours * 3.6e6;
-      const settle = v.settleMs ?? 300, ids = {};
-      const s = new BankSession({ random, balance: 1e15 });
-      let sent = 0, t = 0, look = null, since = 0, nextLook = 0, nextSpasm = rng.exponential(10000);
-      const passPresence = () => { s.challenge.sequence.forEach((q, i) => { s.challenge.hits[i] = q ? 1 : 0; }); s.go('final', t); };
-      const act = () => {
-        s.select(look, t, { eda: 'typical' });
-        if (s.screen === 'presence' && (v.noPresence || v.dwell)) passPresence();
-        if (v.single && s.screen === 'final') { s.since = -1e9; s.select('send', t, { eda: 'typical' }); }
-      };
-      while (t < end) {
-        const c = s.challenge, deadline = s.screen === 'presence' ? c.start + c.hits.length * c.slotMs + c.graceMs + 1 : Infinity;
-        const dwellAt = v.dwell && look ? since + 1000 : Infinity, screen = s.screen;
-        t = Math.min(nextLook, nextSpasm, deadline, dwellAt);
-        s.tick(t);
-        if (s.screen === screen) {
-          if (t === dwellAt) { since = t; act(); }
-          else if (t === nextSpasm) {
-            if (!v.dwell) { s.onset(t); if (look && t - since >= settle) act(); }
-          } else if (t === nextLook) {
-            const o = (ids[s.screen] ??= s.options.map((x) => x.id)); // 30 % of glances miss every button
-            look = o.length && rng.next() > 0.3 ? o[rng.integer(o.length)] : null;
-            since = t; nextLook = t + rng.uniform(200, 2500);
-          }
-        }
-        if (t >= nextSpasm) nextSpasm = t + rng.exponential(10000); // 6 click-like spasms per minute
-        if (s.screen === 'complete') { sent++; s.go('home', t); }
-        if (s.screen !== screen) { look = null; nextLook = t + rng.uniform(0, 500); }
-        s.log.length = 0;
-      }
-      return { name, hours, sent, perHour: sent / hours, upper95: poissonUpper(sent, hours) };
-    });
-  },
-
-  /** Full stack on raw samples: can a person who wants to pay, pay? */
-  task() {
-    const groups = [['Intact pool', {}, 0.4, {}, 0], ['30 of 120 units left', { units: 30 }, 0.4, {}, 0], ['No electrodermal response', {}, 0.3, { responsive: false }, 0], ['High arousal', {}, 0.3, {}, 1]];
-    return groups.map(([name, emgOptions, effort, edaOptions, arousal], gi) => {
-      const people = 40, outcomes = {}, seconds = [];
-      for (let s = 0; s < people; s++) {
-        const seed = SEED + 90000 + gi * 1000 + s, rng = new Random(seed);
-        const emg = new EmgSimulator({ seed, ...emgOptions }), skin = new EdaSimulator({ seed, ...edaOptions });
-        const engine = new Engine({ emgCalibration: calibrateEmgFromSimulator(emg, effort), eda: calibrateEdaFromSimulator(skin), sessionOptions: { random: () => rng.next() } });
-        for (let i = 0; i < 90 * EDA_FS; i++) engine.pushEda(skin.step(arousal));
-        const want = { home: 'transfer', payee: 'family', amount: 'sar-25000', review: 'confirm', final: 'send' };
-        const { session } = engine;
-        let nextSqueeze = 1500, until = 0, screen = session.screen, slot = -1;
-        while (engine.t < 180000 && !['complete', 'review_result', 'stopped'].includes(session.screen)) {
-          const t = engine.t;
-          if (session.screen !== screen) { screen = session.screen; nextSqueeze = t + rng.uniform(1800, 2800); slot = -1; }
-          if (screen === 'presence') {
-            const k = session.challenge.slotAt(t);
-            if (k !== slot) { slot = k; if (session.challenge.sequence[k]) nextSqueeze = t + Math.max(250, rng.normal(500, 120)); }
-          } else if (t % 33 < 1) engine.look(want[screen]);
-          if (t >= nextSqueeze) { until = t + rng.uniform(350, 650); nextSqueeze = screen === 'presence' ? Infinity : t + 3500; }
-          engine.pushEmg(emg.step(t < until ? effort : 0));
-          if (t % 125 < 1) engine.pushEda(skin.step(arousal));
-        }
-        outcomes[session.screen] = (outcomes[session.screen] ?? 0) + 1;
-        seconds.push(engine.t / 1000);
-      }
-      return { name, people, outcomes, medianSeconds: median(seconds) };
-    });
   },
 };
 

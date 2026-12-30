@@ -1,70 +1,78 @@
-# EDA + EMG for accessible, safer banking
+# EDA + EMG pattern analysis
 
-A research prototype for people with severe motor disability. **The eyes point, a small muscle contraction confirms, and skin conductance can only add caution.** Prepared for research discussion with SBAHC; it is not endorsed by or affiliated with SBAHC, and no bank is involved.
+Reading intention from muscle signals (EMG) and arousal from skin conductance (EDA), with mathematics that can be inspected and results that can be reproduced. The aim is assistive control for people with severe motor disability.
 
-> **Research prototype. Not a medical device, not a diagnosis, not ready for real money.** All signals and accounts in the demo are simulated, no patient data is used, and all processing happens on the device.
+> **Research prototype. Not a medical device and not a diagnosis.** The demo uses simulated signals. The analysis uses public, published recordings, which are not redistributed here. All processing happens on the device.
 
-![The demo: after a long squeeze the customer sees only a neutral review message, with live signals beside it](docs/figures/demo.png)
+![The demo: a taught squeeze rhythm is recognised, with live muscle and skin signals beside it](docs/figures/demo.png)
 
-## Try it
+## The questions
 
-Open [`dist/demo.html`](dist/demo.html) in a browser. It is one file and works offline. For development (Node 20 or later, no packages to install):
+1. **Which movement did the person attempt?** Each attempt becomes a covariance matrix, treated as a point on a curved space where distance does not change when electrodes are re-gained or mixed.
+2. **Does it still work in the next session?** Each session is re-centred by its own geometric mean, without labels.
+3. **When should the system refuse?** Unsure patterns are not answered. Squeeze rhythms are spaced so that one error can never become another command.
+4. **Is this skin response unusual for this person?** Each person is compared only with their own baseline. Where the skin gives no information, the answer is "unavailable", never "calm".
 
-```bash
-npm start
-```
+The mathematics is explained in [docs/MATHEMATICS.md](docs/MATHEMATICS.md).
 
-Choose a scenario, or drive it yourself: point at a button and hold Space.
+## Findings
 
-| Scenario | What it shows |
+Eight people with spinal cord injury, public recordings. One person was used for development; the rules were fixed before the last four were opened.
+
+| Trained on session 1, tested on session 2 | Amplitude | Geometry | Geometry + alignment | Chance |
+| --- | ---: | ---: | ---: | ---: |
+| Opening or closing the hand (6 people) | 83 % | 82 % | **97 %** | 50 % |
+| Four movements (7 people) | 53 % | 44 % | 60 % | 25 % |
+
+- **Opening against closing the hand carries over to a new session**: 58 of 60 attempts with alignment.
+- **Four movements do not, for everyone.** Four people kept a usable pattern. The other three fell to chance level with every method, although all three were above chance when blocks from both sessions were available for training.
+- **Geometry alone did not beat the simple baseline.** That was the main question, and the answer was no (better in 1 person, worse in 4, p = 0.19). The gain with alignment was a secondary question and is not statistically established (p = 0.31).
+- **The decoder does not know when it is wrong.** Accepting only answers with 99 % confidence raised accuracy from 54 % to just 59 %. A better refusal rule for a new session is the most important open problem.
+- **A one-channel threshold is not enough** for these recordings. It works well in simulation and poorly here, because the muscle often stays active between attempts.
+- In simulation, squeeze rhythms gave no wrong command in 1,600 attempts, but frequent spasms alone still triggered about six per hour.
+
+Full tables: [validation report](docs/VALIDATION.md). Sources and limits: [scientific basis](docs/SCIENCE.md). Next: [proposed studies](docs/STUDY-PLAN.md).
+
+## Try the demo
+
+Open [`dist/demo.html`](dist/demo.html) in a browser. It is one file and works offline. Squeeze a rhythm with the Space key, teach your own, or watch what spasms, noise and lost motor units do.
+
+## Code
+
+| Part | Where |
 | --- | --- |
-| Ordinary transfer | Choose, first confirmation, presence check, second confirmation |
-| High stress | The transfer is held for review; the customer sees only a neutral message |
-| Quiet call for help | A 2-second squeeze at the last step alerts the bank without changing the screen |
-| No skin response | The reading is "unavailable", never "calm", and small payments still work |
-| Spasms, no intention | Random contractions meet the presence check |
+| Contraction detector, fatigue, rhythms | `src/emg/` |
+| Skin conductance: quality, deconvolution, personal baseline | `src/eda/` |
+| Covariance geometry and movement patterns | `tools/geometry_sci.py`, `tools/patterns-sci.py` |
+| Gaze binding, presence check | `src/security/` |
+| Motor-unit and sudomotor simulators | `src/sim/` |
 
-## How it works
+## Reproduce
 
-```
-gaze (pointer or DeeprVoice) ──┐
-                               ├─ squeeze bound to the button looked at BEFORE the onset ── bank steps
-EMG ─ filter ─ energy ─ click ─┘                                                               │
-EMG ─ random squeeze/rest rhythm ─ presence check ─────────────────────────────────────────────┤
-EDA ─ quality ─ responses ─ compared with this person's own baseline ─ can only hold ──────────┴─ sent / review
-```
-
-| Layer | Role | Where |
-| --- | --- | --- |
-| EMG | Voluntary click, long squeeze, fatigue prompt | `src/emg/` |
-| EDA | Unusual arousal, sensor validity | `src/eda/` |
-| Security | Gaze binding, presence check, decision | `src/security/` |
-| Bank | Simulated accounts and double confirmation | `src/bank/` |
-| Simulators | Motor-unit pool, sudomotor responses | `src/sim/` |
-
-The demo and the validation run the same code.
-
-## Main findings so far (simulation)
-
-- A deliberate squeeze became exactly one click in at least 99.9 % of cases with ordinary signals, even with 10 of 120 motor units left. It fell to 88 % at 3 % effort.
-- EMG **cannot** distinguish a short spasm from a short voluntary squeeze. The random presence check cut accidental transfers about 28-fold in a harsh test, but not to zero.
-- EDA flagged 90 % of the most aroused simulated people and 1 % at rest. **Stress is not coercion**, and calm is not proof of freedom.
-- None of this has been tested on people with disability. See the full [validation report](docs/VALIDATION.md).
-
-More: [scientific basis and limits](docs/SCIENCE.md) · [proposed next studies](docs/STUDY-PLAN.md)
-
-## Connecting DeeprVoice
-
-`listenToDeeprVoice` in `src/security/gaze.js` reads the gaze points that DeeprVoice already posts to its own page (`deeprControl: 'mirada'`, `tipo: 'punto'`). The demo's buttons carry `data-mirada-no`, so DeeprVoice points at them without dwell-clicking. This was tested with synthetic messages only, not with a live camera, and the page must be served from the same origin as DeeprVoice.
-
-## Commands
+The JavaScript needs Node 20 or later and no packages. The geometry needs Python with numpy, scipy and scikit-learn.
 
 ```bash
-npm test
+npm test && python -m pytest test
 ```
 ```bash
-npm run validate && npm run validate:real && npm run report
+npm run validate && npm run validate:real
 ```
+
+For the spinal cord injury analysis, download `S1.zip` to `S8.zip` from [Zenodo](https://doi.org/10.5281/zenodo.17611318), then:
+
 ```bash
-npm run build
+PYTHON=python3 tools/run-sci.sh FOLDER_WITH_ZIPS WORK_FOLDER && npm run report
 ```
+
+## Author
+
+**Carlos Diaz**, electronic and telecommunications engineer and machine learning engineer, Barranquilla, Colombia · [GitHub](https://github.com/cdiazcastilla) · [LinkedIn](https://linkedin.com/in/cdiazcastilla)
+
+Earlier work this project builds on:
+
+- **[DeeprVoice](https://deeprvoice.com)**, an assistive-communication app for people who lost their voice. Its personal lip reader uses related ideas: a model per person, pose-invariant descriptors (Procrustes alignment), pattern matching (PCA, k-NN, Dynamic Time Warping) and refusal limits set by leave-one-out validation.
+- **Sensor models at Henko AI**: posture, mood, heart rate and sleep, with feature engineering, cross-validation and error analysis.
+
+## Data credit
+
+Ceradini M. et al., *Easy-to-use EMG system to decode hand movements in people with spinal cord injury*, 2026. [Article](https://doi.org/10.1088/1741-2552/ae90ec), [data](https://doi.org/10.5281/zenodo.17611318), CC BY 4.0. The authors are not involved in this project.

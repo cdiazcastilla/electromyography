@@ -15,9 +15,12 @@ Article details were checked in PubMed. Links go to the DOI.
 | Skin conductance in µS; minimum response 0.05 µS | EDA publication recommendations [9]; convention as stated in [10] |
 | Reject EDA outside 0.05–60 µS, faster than ±10 µS/s, or within 5 s of either | Quality rules, 92 % agreement with experts [10]. Their temperature rule is not implemented, and here the 5 s apply after a fault, not before it, because the system runs live |
 | Biexponential response shape and deconvolution | [11], [12] |
+| Covariance matrices on the SPD manifold, tangent-space LDA | Introduced for EEG [19]; applied to surface EMG of hand gestures [20] |
+| Aligning each session by its own mean covariance | Proposed for EEG transfer learning [21] |
+| Test recordings from people with spinal cord injury | Public dataset of a decoding study with eight participants [22] |
 | Motor-unit pool simulator | Recruitment and rate-coding model [13], simplified as described in `src/sim/emg.js` |
 
-Values without a reference are engineering choices: click and hold durations, the 300 ms gaze settling time, the 5-slot rhythm, the 1 % arousal criterion and the SAR 500 limit. They need testing with users.
+Values without a reference are engineering choices: click and hold durations, the 300 ms gaze settling time, the 5-slot presence check, the rhythm rules and the 1 % arousal criterion. They need testing with users.
 
 ## Why missing EDA must never mean "calm"
 
@@ -28,11 +31,11 @@ This is the most important clinical point for this project, because the intended
 
 The sympathetic skin response measures the same sweat-gland pathway with a different technique, so applying it to skin conductance is a reasonable inference, not a direct finding.
 
-Consequences in the code: calibration decides whether EDA carries information for this person. If not, the state is `unavailable`; small transfers still work and large ones ask for a second person. Tests with `SAFETY` and `EQUITY` in their names enforce this.
+Consequences in the code: calibration decides whether EDA carries information for this person. If not, the state is `unavailable` and is never reported as calm.
 
 ## What EDA cannot do
 
-- **It cannot detect coercion.** It reflects sympathetic arousal, which also rises with pain, heat, effort or excitement. A frightened person may show nothing. That is why the prototype also offers a deliberate signal, the long squeeze.
+- **It cannot name an emotion or its cause.** It reflects sympathetic arousal, which rises with pain, heat, effort, fear or excitement alike. A frightened person may show nothing.
 - **It is not proof of life by itself.** The presence check uses EMG and a random rhythm.
 - **It is not a fatigue measure here.** Fatigue is estimated from EMG, and only for the muscle being used.
 - **Models may not transfer between people.** A systematic review found weak labelling, low statistical power and poor generalisation in wearable stress detection [18]. Hence a personal baseline and no pretrained classifier.
@@ -43,9 +46,7 @@ Consequences in the code: calibration decides whether EDA carries information fo
 - The EDA arousal level is a model setting with no measured link to stress. Movement artefacts shaped like a slow skin response would be counted as responses. Temperature and humidity are not modelled.
 - Baselines are fixed for a session; real ones drift.
 - Two contractions in rhythm may be too demanding for some users. The rhythm, timings and number of attempts must be adjustable per person.
-- A coercer who knows the system can demand a short squeeze or forbid the long one. Publishing the signal weakens it, so a deployed version should let each person choose their own.
-- A hold can harm: a delayed payment for rent or medicine matters. The review process needs a human and a time limit.
-- The browser demo keeps the bank log in the same page for teaching purposes. In a real system that record must never reach the customer's device.
+- Spasms can produce a valid rhythm, so rhythms must not guard anything important.
 
 ## References
 
@@ -67,5 +68,9 @@ Consequences in the code: calibration decides whether EDA carries information fo
 16. Hasan et al. 2024, *Acta Med Acad*. [10.5644/ama2006-124.440](https://doi.org/10.5644/ama2006-124.440)
 17. Miscio & Pisano 1998, *Acta Neurol Scand*. [10.1111/j.1600-0404.1998.tb07308.x](https://doi.org/10.1111/j.1600-0404.1998.tb07308.x)
 18. Vos et al. 2023, *Int J Med Inform*. [10.1016/j.ijmedinf.2023.105026](https://doi.org/10.1016/j.ijmedinf.2023.105026)
+19. Barachant et al. 2012, *IEEE Trans Biomed Eng*. [10.1109/TBME.2011.2172210](https://doi.org/10.1109/TBME.2011.2172210)
+20. Gowda & Miller 2024, *J Neural Eng*. [10.1088/1741-2552/ad5107](https://doi.org/10.1088/1741-2552/ad5107)
+21. Zanini et al. 2018, *IEEE Trans Biomed Eng*. [10.1109/TBME.2017.2742541](https://doi.org/10.1109/TBME.2017.2742541)
+22. Ceradini et al. 2026, *J Neural Eng*. [10.1088/1741-2552/ae90ec](https://doi.org/10.1088/1741-2552/ae90ec). Data, CC BY 4.0: [10.5281/zenodo.17611318](https://doi.org/10.5281/zenodo.17611318)
 
 Toolboxes used for comparison: NeuroKit2, Makowski et al. 2021, [10.3758/s13428-020-01516-y](https://doi.org/10.3758/s13428-020-01516-y); BioSPPy; SciPy.

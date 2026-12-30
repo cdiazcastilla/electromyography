@@ -1,7 +1,7 @@
 {
-  "name": "eda-emg-secure-access",
+  "name": "eda-emg-patterns",
   "version": "0.1.0",
-  "description": "Research prototype: EMG as a voluntary click and EDA as a safety layer for accessible banking. Not a medical device.",
+  "description": "Pattern analysis of electromyographic and electrodermal signals, tested on public recordings of people with spinal cord injury. Not a medical device.",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },

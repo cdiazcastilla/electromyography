@@ -3,23 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Squeeze to pay</title>
-<meta name="claude:search" content="Interactive research demo of an accessible bank screen controlled by gaze and a small muscle contraction. Simulated muscle (EMG) and skin-conductance (EDA) signals stream live beside a mock bank, with playable scenarios such as an ordinary transfer, high stress and a quiet call for help. All signals and money are simulated.">
+<title>Muscle and skin signal lab</title>
+<meta name="claude:search" content="Interactive research demo of pattern recognition in simulated electromyographic (EMG) and electrodermal (EDA) signals. Teach a personal squeeze rhythm, watch it being recognised or refused, and change noise, spasms, motor units and arousal live.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>Squeeze to pay</h1>
-  <p>Look at a button, then tense a muscle to choose it. Skin conductance watches for unusual stress and can only add caution. <strong>Research prototype with simulated signals and money. Not a medical device.</strong></p>
+  <h1>Muscle and skin signal lab</h1>
+  <p>Short and long muscle contractions form a pattern that opens something. Anything unclear is refused. Skin conductance is compared with the same person's own baseline. <strong>Research prototype with simulated signals. Not a medical device.</strong></p>
 </header>
 
 <nav id="scenarios" aria-label="Scenario"></nav>
 
 <main>
-  <section id="bank" aria-labelledby="bank-title">
-    <p class="who">What the customer sees</p>
-    <h2 id="bank-title" aria-live="polite"></h2>
-    <div id="slots" hidden></div>
+  <section id="panel" aria-labelledby="panel-title">
+    <p class="who">Rhythm patterns</p>
+    <h2 id="panel-title" aria-live="polite"></h2>
     <div id="options"></div>
     <button id="squeeze" type="button">Hold to squeeze <kbd>Space</kbd></button>
     <p class="hint" id="hint"></p>
@@ -39,15 +38,6 @@
   </section>
 </main>
 
-<section id="record">
-  <h2>What only the bank sees</h2>
-  <p>The customer's screen never reveals why a transfer is being reviewed, because someone else may be watching it.</p>
-  <div class="scroll"><table>
-    <thead><tr><th>Payee</th><th>Amount</th><th>Skin conductance</th><th>Outcome</th><th>Reason</th></tr></thead>
-    <tbody id="log"></tbody>
-  </table></div>
-</section>
-
 <section id="lab">
   <h2>Change the conditions</h2>
   <div class="controls">
@@ -58,7 +48,7 @@
   </div>
   <p class="hint">A new arousal level skips 90 simulated seconds ahead, because skin conductance needs about a minute to show a change.</p>
 </section>
-<footer>Everything runs in this page. No signal is stored or sent anywhere. High arousal is not proof of coercion: pain, heat or effort raise it too.</footer>
+<footer>Everything runs in this page. No signal is stored or sent anywhere. Skin conductance shows arousal, not its cause: pain, heat or effort raise it too.</footer>
 <script type="module" src="main.js"></script>
 </body>
 </html>

@@ -1,33 +1,72 @@
 import { EmgSimulator } from '../src/sim/emg.js';
 import { EdaSimulator, EDA_FS } from '../src/sim/eda.js';
 import { calibrateEmgFromSimulator, calibrateEdaFromSimulator } from '../src/calibration.js';
+import { RHYTHM, RhythmBook } from '../src/emg/rhythm.js';
 import { listenToDeeprVoice } from '../src/security/gaze.js';
-import { formatSar } from '../src/bank/session.js';
 import { Engine } from '../src/engine.js';
 
 const $ = (id) => document.getElementById(id);
 const EFFORT = 0.35;
 
 const SCENARIOS = [
-  { id: 'manual', label: 'You drive', hint: 'Look: point at a button, or move to it with Tab. Squeeze: hold Space, the squeeze button or the button itself, then let go.' },
-  { id: 'normal', label: 'Ordinary transfer', hint: 'A simulated customer sends money to family.' },
-  { id: 'stress', label: 'High stress', arousal: 100, hint: 'The same transfer with a skin response far above this person\'s own baseline.' },
-  { id: 'help', label: 'Quiet call for help', hint: 'On the last screen the customer squeezes for 2 seconds instead of briefly. The screen looks the same as in any review.' },
-  { id: 'noskin', label: 'No skin response', skin: 'none', hint: 'As after a high spinal cord injury. The system says "unavailable", never "calm", and small payments still work.' },
-  { id: 'spasm', label: 'Spasms, no intention', hint: 'Random spasms while the gaze wanders. Watch the presence check stop them.' },
+  { id: 'try', label: 'You try', hint: 'Hold Space or the squeeze button: under 1 second is short, about 2 seconds is long. Then rest for 2 seconds.' },
+  { id: 'watch', label: 'Watch', hint: 'A simulated person opens messages, goes home, makes a mistake that opens nothing, then switches on the lights.' },
+  { id: 'spasm', label: 'Spasms, no intention', hint: 'Random spasms only. Most patterns are refused, but now and then one matches: this is the known weak point.' },
+  { id: 'aroused', label: 'High arousal', arousal: 100, hint: 'The skin signal rises above this person\'s own baseline. The muscle patterns still work.' },
+  { id: 'noskin', label: 'No skin response', skin: 'none', hint: 'As after a high spinal cord injury. The reading is "unavailable", never "calm".' },
 ];
+let engine, emgSim, edaSim, scenario = SCENARIOS[0], pilot, seed = 11;
+let looking = null, squeezeUntil = 0, holding = false, holdStart = 0, spasmUntil = 0, edaCarry = 0, message = 'waiting';
+const youDrive = () => !['watch', 'spasm'].includes(scenario.id);
 
-const reasonText = {
-  'presence-not-confirmed': 'Presence check not passed', 'covert-help-signal': 'Long squeeze: customer may need help',
-  'emg-quality': 'Muscle sensor problem', 'arousal-above-personal-baseline': 'Arousal above personal baseline',
-  'eda-missing-large-amount': 'No skin reading for a large amount',
-};
 const stateText = {
   typical: 'usual for this person', elevated: 'above personal baseline', invalid: 'no valid reading', unavailable: 'unavailable for this person',
 };
 
-let engine, emgSim, edaSim, scenario = SCENARIOS[0], pilot, seed = 11;
-let looking = null, squeezeUntil = 0, holding = false, holdStart = 0, spasmUntil = 0, edaCarry = 0, message = 'waiting';
+const APPS = { lights: 'Lights', messages: 'Messages', music: 'Music', home: 'Home' };
+const WATCH = [['LSS', 6000], ['LLL', 5000], ['SSS', 5000], ['SSL', 6000]];
+let book = new RhythmBook({ lights: 'SSL', messages: 'LSS', home: 'LLL' }), launcher = null;
+const inWords = (code) => [...code].map((c) => (c === 'L' ? 'long' : 'short')).join(', ');
+
+function openApp(view, note = '') { launcher = { view, note, takes: [] }; engine.clear(); looking = null; draw.screen = null; }
+function finishRhythm({ code, target }) {
+  const { view, takes } = launcher;
+  if (code === 'S' && target) return openApp(target);       // look at a button and squeeze once
+  if (view !== 'teach') {
+    const command = code && book.find(code);
+    if (command) return openApp(command, `Recognised: ${inWords(code)}.`);
+    launcher.note = code ? `${inWords(code)}: not a known rhythm. Nothing was opened.` : 'A squeeze was unclear. Nothing was opened.';
+    return;
+  }
+  const problem = code ? book.problem('music', code) : { reason: 'unclear' };
+  if (!problem && (!takes.length || takes[0] === code)) {
+    takes.push(code);
+    launcher.note = `Repetition ${takes.length} of ${RHYTHM.takes}: ${inWords(code)}.`;
+    if (takes.length === RHYTHM.takes) { book.teach('music', takes); openApp('home', `Saved. ${inWords(code)} now opens music.`); }
+    return;
+  }
+  launcher.takes = [];
+  launcher.note = `${{ unclear: 'A squeeze was unclear.', length: `Use ${RHYTHM.minLength} to ${RHYTHM.maxLength} squeezes.`, 'too-similar': `Too close to the rhythm for ${APPS[problem?.other]?.toLowerCase()}.` }[problem?.reason] ?? 'That was different from the last one.'} Start again.`;
+}
+function drawLauncher() {
+  const { view, note } = launcher, key = `launcher ${view} ${note}`;
+  if (draw.screen !== key) {
+    draw.screen = key;
+    $('panel-title').textContent = { home: 'Squeeze a rhythm to open something', teach: `Squeeze your own rhythm for music, ${RHYTHM.takes} times` }[view] ?? `${APPS[view]}: open`;
+    const list = Object.assign(document.createElement('ul'), { className: 'rhythms' });
+    if (view !== 'teach') list.append(...Object.entries(APPS).filter(([id]) => id !== view).map(([id, label]) => {
+      const li = document.createElement('li'), code = book.codes.get(id);
+      li.append(Object.assign(document.createElement('span'), { textContent: label }), Object.assign(document.createElement('b'), { textContent: code ? inWords(code) : 'not taught yet' }));
+      return li;
+    }));
+    const said = Object.assign(document.createElement('p'), { className: 'said', textContent: note });
+    said.setAttribute('role', 'status');
+    const button = Object.assign(document.createElement('button'), { type: 'button', textContent: view === 'teach' ? 'Cancel' : 'Teach a rhythm for music' });
+    button.dataset.target = view === 'teach' ? 'home' : 'teach'; button.dataset.miradaNo = '';
+    $('options').replaceChildren(list, said, ...(youDrive() ? [button] : []));
+  }
+}
+
 const emgTrace = [], edaTrace = [];
 const EMG_SECONDS = 5, EDA_SECONDS = 90, STEP = 4;          // keep the peak of every 4 ms
 
@@ -42,14 +81,14 @@ function build() {
   seed++;
   emgSim = new EmgSimulator({ seed, units: Number($('muscle').value) });
   edaSim = new EdaSimulator({ seed, responsive: $('skin').value !== 'none' });
-  const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
   engine = new Engine({
-    emgCalibration: calibrateEmgFromSimulator(emgSim, EFFORT), eda: calibrateEdaFromSimulator(edaSim), sessionOptions: { random },
+    emgCalibration: calibrateEmgFromSimulator(emgSim, EFFORT), eda: calibrateEdaFromSimulator(edaSim),
   });
   edaSim.attached = $('skin').value !== 'off';
   emgTrace.length = edaTrace.length = 0;
   squeezeUntil = spasmUntil = 0; holding = false; looking = null; message = 'waiting';
-  pilot = { screen: null, next: 0, slot: -1, wander: 0 };
+  pilot = { next: 0, step: 0 };
+  openApp('home');
   skipAhead();
   draw.screen = null;
 }
@@ -63,22 +102,18 @@ function choose(s) {
   build();
 }
 
-// The simulated customer: looks, waits, squeezes. It uses the same sensors as you.
+// The simulated person squeezes the same simulated muscle as you.
 function drivePilot(t) {
-  const { session } = engine, p = pilot;
-  if (scenario.id === 'manual') return;
-  if (scenario.id === 'spasm') {
-    if (t > p.wander) { p.wander = t + 500 + Math.random() * 1900; const o = session.options; looking = o.length ? o[Math.floor(Math.random() * o.length)].id : null; }
-    if (t > p.next) { p.next = t + 1200 + Math.random() * 3500; spasmUntil = t + 250 + Math.random() * 500; }
-    return;
+  const p = pilot;
+  if (youDrive() || t < p.next) return;
+  if (scenario.id === 'spasm') { p.next = t + 1200 + Math.random() * 3500; spasmUntil = t + 1000 * Math.exp((Math.random() + Math.random() + Math.random() - 1.5) * 1.6); return; }
+  if (!p.plan?.length) {
+    const [code, rest] = WATCH[p.step++ % WATCH.length];
+    p.plan = [[1500, false], ...[...code].flatMap((c) => [[c === 'L' ? 1900 : 450, true], [800, false]]), [rest, false]];
   }
-  const want = { home: 'transfer', payee: 'family', amount: 'sar-25000', review: 'confirm', final: 'send' }[session.screen] ?? null;
-  if (session.screen !== p.screen) { p.screen = session.screen; p.next = t + 2300; p.slot = -1; looking = want; }
-  if (session.screen === 'presence') {
-    const k = session.challenge.slotAt(t);
-    if (k !== p.slot) { p.slot = k; if (session.challenge.sequence[k]) squeezeUntil = -(t + 500); }
-    if (squeezeUntil < 0 && t >= -squeezeUntil) squeezeUntil = t + 500;
-  } else if (want && t >= p.next) { squeezeUntil = t + (scenario.id === 'help' && want === 'send' ? 2000 : 480); p.next = t + 5000; }
+  const [ms, on] = p.plan.shift();
+  if (on) squeezeUntil = t + ms;
+  p.next = t + ms;
 }
 
 function advance(ms) {
@@ -87,12 +122,9 @@ function advance(ms) {
     drivePilot(t);
     if (t % 33 < 1) engine.look(looking);
     const on = holding || (squeezeUntil > 0 && t < squeezeUntil) || t < spasmUntil;
-    const rhythm = engine.session.screen === 'presence';
-    const e = engine.pushEmg(emgSim.step(on ? EFFORT : 0)), s = engine.emg.last;
-    if (e) message = {
-      onset: 'squeeze started', click: rhythm ? 'squeeze: part of the rhythm' : e.used ? 'short squeeze: accepted' : 'short squeeze: no target, ignored',
-      long: e.used ? 'long squeeze: accepted' : 'long squeeze: ignored', rejected: `rejected: ${e.reason}`,
-    }[e.type];
+    const { event: e, rhythm } = engine.pushEmg(emgSim.step(on ? EFFORT : 0)), s = engine.emg.last;
+    if (rhythm) finishRhythm(rhythm);
+    if (e) message = { onset: 'squeeze started', click: 'short squeeze', long: 'long squeeze', rejected: `refused: ${e.reason}` }[e.type];
     if (t % STEP < 1) emgTrace.push({ x: s.filtered, env: s.envelope });
     else if (Math.abs(s.filtered) > Math.abs(emgTrace.at(-1)?.x ?? Infinity)) emgTrace.at(-1).x = s.filtered;
     if (emgTrace.length > (EMG_SECONDS * 1000) / STEP) emgTrace.shift();
@@ -135,23 +167,8 @@ function plot(id, { min, max, ticks, unit, count, series, marks = [], line, read
 }
 
 function draw() {
-  const { session } = engine;
-  if (draw.screen !== session.screen || draw.attempt !== session.attempts) {
-    draw.screen = session.screen; draw.attempt = session.attempts;
-    $('bank-title').textContent = session.title;
-    const focused = $('options').contains(document.activeElement);
-    $('options').replaceChildren(...session.options.map((o) => {
-      const b = Object.assign(document.createElement('button'), { type: 'button', textContent: o.label });
-      b.dataset.target = o.id; b.dataset.miradaNo = '';       // DeeprVoice must point here, not dwell-click
-      return b;
-    }));
-    if (scenario.id === 'manual') { looking = null; if (focused) $('options').firstElementChild?.focus(); }
-    $('slots').hidden = session.screen !== 'presence';
-    if (session.screen === 'presence') $('slots').replaceChildren(...session.challenge.sequence.map((s) => Object.assign(document.createElement('div'), { textContent: s ? 'Squeeze' : 'Rest', className: s ? 'want' : '' })));
-    $('log').replaceChildren(...(session.log.length ? session.log.toReversed().map((r) => row([r.payee, formatSar(r.amount), stateText[r.eda], r.outcome === 'complete' ? 'Sent' : 'Held for review', r.reasons.map((x) => reasonText[x]).join('; ') || 'None'])) : [row(['No transfer yet', '', '', '', ''])]));
-  }
-  for (const b of $('options').children) b.classList.toggle('gaze', b.dataset.target === looking);
-  if (session.screen === 'presence') { const k = session.challenge.slotAt(engine.t); [...$('slots').children].forEach((d, i) => d.classList.toggle('now', i === k)); }
+  drawLauncher();
+  for (const b of $('options').querySelectorAll('button')) b.classList.toggle('gaze', b.dataset.target === looking);
   $('squeeze').classList.toggle('on', engine.emg.active);
   $('emg-state').textContent = engine.emg.quality === 'ok' ? message : 'check the electrode';
   const a = engine.eda.assess();
@@ -167,17 +184,16 @@ function draw() {
   plot('eda', { min: Math.max(0, lo), max: hi, ticks: [Math.max(0, lo), hi], unit: 'µS', count: m, marks, read: (i) => { const p = edaTrace[i - (m - edaTrace.length)]; return p?.valid ? p.x : NaN; },
     series: [{ values: edaTrace.map((p) => (p.valid ? p.x : NaN)), color: '--s1', width: 2 }] });
 }
-const row = (cells) => { const tr = document.createElement('tr'); tr.append(...cells.map((c) => Object.assign(document.createElement('td'), { textContent: c }))); return tr; };
 
 // ---- input: gaze (pointer, focus or DeeprVoice) and muscle (hold) ----
 const targetOf = (el) => el?.closest?.('[data-target]')?.dataset.target ?? null;
-const manual = (fn) => (e) => { if (scenario.id === 'manual') fn(e); };
+const manual = (fn) => (e) => { if (youDrive()) fn(e); };
 document.addEventListener('pointermove', manual((e) => { if (e.target.id !== 'squeeze') looking = targetOf(e.target); }));
 document.addEventListener('focusin', manual((e) => { const t = targetOf(e.target); if (t) looking = t; }));
 listenToDeeprVoice(window, (x, y, errorPx) => {
   // Forgive the tracker's own error: take the nearest button within it.
   let best = null, reach = Math.min(80, errorPx);
-  for (const b of $('options').children) {
+  for (const b of $('options').querySelectorAll('button')) {
     const r = b.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
     if (d <= reach) { reach = d; best = b.dataset.target; }
   }

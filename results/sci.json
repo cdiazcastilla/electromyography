@@ -1,0 +1,1033 @@
+[
+ {
+  "person": "S1",
+  "blocks": [
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 6,
+    "score": 10.567107890237173,
+    "snr": 18.912875284952413,
+    "usable": true,
+    "attempts": 6,
+    "detected": 6,
+    "quiet": 5,
+    "separated": 5,
+    "delays": [
+     -847,
+     -411,
+     -61,
+     76,
+     289,
+     4833
+    ]
+   },
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 6,
+    "score": 12.276212071681885,
+    "snr": 28.902261149650204,
+    "usable": true,
+    "attempts": 6,
+    "detected": 4,
+    "quiet": 1,
+    "separated": 1,
+    "delays": [
+     -861,
+     -238,
+     3291,
+     3787
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 27,
+    "score": 4.23727896614686,
+    "snr": 17.533639544800362,
+    "usable": true,
+    "attempts": 16,
+    "detected": 11,
+    "quiet": 0,
+    "separated": 0,
+    "delays": [
+     -701,
+     -559,
+     -195,
+     -161,
+     287,
+     2748,
+     2916,
+     3446,
+     3715,
+     3797,
+     4401
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 6,
+    "score": 0.7714257277799854,
+    "snr": 3.210349529368461,
+    "usable": false,
+    "attempts": 16,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   },
+   {
+    "task": "single_fingers",
+    "session": 2,
+    "channel": 6,
+    "score": 2.37242114052502,
+    "snr": 14.274389255471192,
+    "usable": true,
+    "attempts": 16,
+    "detected": 15,
+    "quiet": 9,
+    "separated": 9,
+    "delays": [
+     -896,
+     -847,
+     -415,
+     -63,
+     281,
+     307,
+     354,
+     502,
+     765,
+     840,
+     1117,
+     1206,
+     2761,
+     3076,
+     4616
+    ]
+   },
+   {
+    "task": "open_close",
+    "session": 2,
+    "channel": 6,
+    "score": 5.012859068063309,
+    "snr": 10.471624992940237,
+    "usable": true,
+    "attempts": 6,
+    "detected": 6,
+    "quiet": 5,
+    "separated": 5,
+    "delays": [
+     -459,
+     -124,
+     -33,
+     1031,
+     1116,
+     4724
+    ]
+   }
+  ]
+ },
+ {
+  "person": "S2",
+  "blocks": [
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 29,
+    "score": 10.084070240051476,
+    "snr": 40.446698982940774,
+    "usable": true,
+    "attempts": 6,
+    "detected": 4,
+    "quiet": 5,
+    "separated": 3,
+    "delays": [
+     -956,
+     -576,
+     -507,
+     4749
+    ]
+   },
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 2,
+    "score": 23.475217632839197,
+    "snr": 128.03349699417,
+    "usable": true,
+    "attempts": 6,
+    "detected": 5,
+    "quiet": 6,
+    "separated": 5,
+    "delays": [
+     -589,
+     -479,
+     35,
+     134,
+     349
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 24,
+    "score": 6.309317211371257,
+    "snr": 45.24709825034078,
+    "usable": true,
+    "attempts": 16,
+    "detected": 14,
+    "quiet": 15,
+    "separated": 14,
+    "delays": [
+     -483,
+     -456,
+     -453,
+     -118,
+     -90,
+     10,
+     104,
+     196,
+     296,
+     392,
+     397,
+     443,
+     714,
+     1929
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 23,
+    "score": 18.03162394648836,
+    "snr": 88.75561009930631,
+    "usable": true,
+    "attempts": 8,
+    "detected": 4,
+    "quiet": 8,
+    "separated": 4,
+    "delays": [
+     -429,
+     122,
+     815,
+     4761
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 2,
+    "channel": 23,
+    "score": 27.455799418376092,
+    "snr": 127.38882198661224,
+    "usable": true,
+    "attempts": 8,
+    "detected": 6,
+    "quiet": 8,
+    "separated": 6,
+    "delays": [
+     -497,
+     -261,
+     -241,
+     -54,
+     323,
+     1027
+    ]
+   },
+   {
+    "task": "open_close",
+    "session": 2,
+    "channel": 3,
+    "score": 114.78973210323483,
+    "snr": 259.26776500140994,
+    "usable": true,
+    "attempts": 6,
+    "detected": 5,
+    "quiet": 5,
+    "separated": 5,
+    "delays": [
+     -518,
+     -463,
+     -161,
+     718,
+     867
+    ]
+   }
+  ]
+ },
+ {
+  "person": "S3",
+  "blocks": [
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 22,
+    "score": 1.7619115227211222,
+    "snr": 4.117729486587723,
+    "usable": false,
+    "attempts": 3,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   },
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 27,
+    "score": 0.764141900357632,
+    "snr": 23.084834233267586,
+    "usable": true,
+    "attempts": 6,
+    "detected": 1,
+    "quiet": 5,
+    "separated": 1,
+    "delays": [
+     3289
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 15,
+    "score": 3.621071816311702,
+    "snr": 11.481828120843927,
+    "usable": true,
+    "attempts": 16,
+    "detected": 16,
+    "quiet": 13,
+    "separated": 13,
+    "delays": [
+     -904,
+     -783,
+     -652,
+     -339,
+     -322,
+     -284,
+     -225,
+     -194,
+     -143,
+     -112,
+     120,
+     150,
+     237,
+     496,
+     570,
+     817
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 15,
+    "score": 4.22786617158782,
+    "snr": 8.809828439885603,
+    "usable": true,
+    "attempts": 16,
+    "detected": 16,
+    "quiet": 14,
+    "separated": 14,
+    "delays": [
+     -718,
+     -511,
+     -497,
+     -438,
+     -416,
+     -399,
+     -355,
+     -304,
+     -287,
+     -251,
+     -207,
+     -189,
+     -84,
+     23,
+     535,
+     600
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 2,
+    "channel": 1,
+    "score": 3.300419277055347,
+    "snr": 10.303237064262184,
+    "usable": true,
+    "attempts": 16,
+    "detected": 16,
+    "quiet": 12,
+    "separated": 12,
+    "delays": [
+     -931,
+     -735,
+     -681,
+     -612,
+     -502,
+     -483,
+     -466,
+     -464,
+     -449,
+     -370,
+     -323,
+     -305,
+     -305,
+     -270,
+     2388,
+     3265
+    ]
+   },
+   {
+    "task": "open_close",
+    "session": 2,
+    "channel": 29,
+    "score": 1.9255529123819786,
+    "snr": 12.451689174780133,
+    "usable": true,
+    "attempts": 6,
+    "detected": 2,
+    "quiet": 6,
+    "separated": 2,
+    "delays": [
+     -659,
+     1982
+    ]
+   }
+  ]
+ },
+ {
+  "person": "S4",
+  "blocks": [
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 1,
+    "score": 15.540090044227385,
+    "snr": 59.85007273647736,
+    "usable": true,
+    "attempts": 6,
+    "detected": 5,
+    "quiet": 6,
+    "separated": 5,
+    "delays": [
+     721,
+     745,
+     815,
+     843,
+     1455
+    ]
+   },
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 9,
+    "score": 4.496700772300874,
+    "snr": 27.375484676848288,
+    "usable": true,
+    "attempts": 6,
+    "detected": 6,
+    "quiet": 6,
+    "separated": 6,
+    "delays": [
+     603,
+     699,
+     812,
+     828,
+     874,
+     1890
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 30,
+    "score": 1.6527846017004464,
+    "snr": 8.15022860449313,
+    "usable": true,
+    "attempts": 16,
+    "detected": 12,
+    "quiet": 1,
+    "separated": 1,
+    "delays": [
+     -751,
+     -739,
+     -707,
+     -706,
+     -468,
+     -442,
+     -272,
+     -103,
+     650,
+     810,
+     1244,
+     1856
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 7,
+    "score": 0.6695005258722045,
+    "snr": 3.082330425594302,
+    "usable": false,
+    "attempts": 16,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   },
+   {
+    "task": "single_fingers",
+    "session": 2,
+    "channel": 10,
+    "score": 1.8748409903719705,
+    "snr": 10.585089076496578,
+    "usable": true,
+    "attempts": 16,
+    "detected": 15,
+    "quiet": 8,
+    "separated": 7,
+    "delays": [
+     -777,
+     -748,
+     -578,
+     -427,
+     -64,
+     287,
+     322,
+     508,
+     589,
+     623,
+     730,
+     765,
+     918,
+     943,
+     4830
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 2,
+    "channel": 2,
+    "score": 2.217977647596268,
+    "snr": 9.617433055060689,
+    "usable": true,
+    "attempts": 8,
+    "detected": 7,
+    "quiet": 8,
+    "separated": 7,
+    "delays": [
+     443,
+     544,
+     664,
+     892,
+     1162,
+     1191,
+     2784
+    ]
+   },
+   {
+    "task": "open_close",
+    "session": 2,
+    "channel": 1,
+    "score": 2.68134682977231,
+    "snr": 11.605732793988983,
+    "usable": true,
+    "attempts": 6,
+    "detected": 6,
+    "quiet": 4,
+    "separated": 4,
+    "delays": [
+     -892,
+     397,
+     455,
+     520,
+     522,
+     595
+    ]
+   }
+  ]
+ },
+ {
+  "person": "S5",
+  "blocks": [
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 5,
+    "score": 15.395871787201918,
+    "snr": 40.71606075234464,
+    "usable": true,
+    "attempts": 6,
+    "detected": 3,
+    "quiet": 5,
+    "separated": 3,
+    "delays": [
+     883,
+     1317,
+     1568
+    ]
+   },
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 14,
+    "score": 8.997873195142514,
+    "snr": 19.118081721935862,
+    "usable": true,
+    "attempts": 6,
+    "detected": 4,
+    "quiet": 3,
+    "separated": 2,
+    "delays": [
+     7,
+     68,
+     333,
+     935
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 22,
+    "score": 3.365592378604476,
+    "snr": 5.687779734457263,
+    "usable": false,
+    "attempts": 16,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 2,
+    "score": 2.5836222809406704,
+    "snr": 6.751395654650879,
+    "usable": false,
+    "attempts": 16,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   },
+   {
+    "task": "single_fingers",
+    "session": 2,
+    "channel": 15,
+    "score": 4.1770294125826055,
+    "snr": 10.64030716888614,
+    "usable": true,
+    "attempts": 16,
+    "detected": 16,
+    "quiet": 5,
+    "separated": 5,
+    "delays": [
+     -724,
+     -668,
+     -626,
+     -99,
+     -97,
+     33,
+     338,
+     368,
+     404,
+     931,
+     946,
+     1038,
+     1548,
+     1615,
+     4143,
+     4729
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 2,
+    "channel": 15,
+    "score": 2.0158020348386665,
+    "snr": 7.962539264745173,
+    "usable": false,
+    "attempts": 8,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   }
+  ]
+ },
+ {
+  "person": "S6",
+  "blocks": [
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 7,
+    "score": 0.571807924171604,
+    "snr": 4.654306911282469,
+    "usable": false,
+    "attempts": 6,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   },
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 20,
+    "score": 1.3398836634646616,
+    "snr": 32.19056189420542,
+    "usable": true,
+    "attempts": 6,
+    "detected": 3,
+    "quiet": 2,
+    "separated": 1,
+    "delays": [
+     469,
+     4429,
+     4487
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 25,
+    "score": 0.7186312653115198,
+    "snr": 2.215079002396944,
+    "usable": false,
+    "attempts": 16,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 20,
+    "score": 8.074476193710145,
+    "snr": 15.789719248955329,
+    "usable": true,
+    "attempts": 16,
+    "detected": 16,
+    "quiet": 7,
+    "separated": 7,
+    "delays": [
+     -935,
+     -873,
+     -818,
+     -453,
+     -267,
+     -228,
+     -162,
+     -129,
+     10,
+     76,
+     177,
+     210,
+     310,
+     587,
+     701,
+     2563
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 2,
+    "channel": 28,
+    "score": 1.5243110169044454,
+    "snr": 4.019994265321805,
+    "usable": false,
+    "attempts": 16,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   },
+   {
+    "task": "single_fingers",
+    "session": 2,
+    "channel": 6,
+    "score": 4.411730674447125,
+    "snr": 11.723890908315122,
+    "usable": true,
+    "attempts": 8,
+    "detected": 8,
+    "quiet": 6,
+    "separated": 6,
+    "delays": [
+     -879,
+     -813,
+     -673,
+     109,
+     111,
+     237,
+     440,
+     570
+    ]
+   },
+   {
+    "task": "open_close",
+    "session": 2,
+    "channel": 6,
+    "score": 6.31039069885067,
+    "snr": 14.86316308377891,
+    "usable": true,
+    "attempts": 6,
+    "detected": 6,
+    "quiet": 5,
+    "separated": 5,
+    "delays": [
+     -650,
+     -205,
+     160,
+     315,
+     407,
+     706
+    ]
+   }
+  ]
+ },
+ {
+  "person": "S7",
+  "blocks": [
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 17,
+    "score": 3.9253695462211415,
+    "snr": 116.21264345271821,
+    "usable": true,
+    "attempts": 6,
+    "detected": 6,
+    "quiet": 2,
+    "separated": 2,
+    "delays": [
+     -957,
+     -721,
+     -623,
+     -574,
+     -238,
+     1859
+    ]
+   },
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 11,
+    "score": 4.6279221544850175,
+    "snr": 26.861034540699897,
+    "usable": true,
+    "attempts": 6,
+    "detected": 5,
+    "quiet": 6,
+    "separated": 5,
+    "delays": [
+     -709,
+     -629,
+     -546,
+     -467,
+     1872
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 25,
+    "score": 1.7947002015351146,
+    "snr": 14.699645757369225,
+    "usable": true,
+    "attempts": 16,
+    "detected": 11,
+    "quiet": 11,
+    "separated": 10,
+    "delays": [
+     -975,
+     -954,
+     -870,
+     -357,
+     -211,
+     21,
+     184,
+     684,
+     839,
+     3369,
+     4735
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 16,
+    "score": 1.4375547506699018,
+    "snr": 7.452486082450845,
+    "usable": false,
+    "attempts": 16,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   },
+   {
+    "task": "single_fingers",
+    "session": 2,
+    "channel": 13,
+    "score": 2.222390107842481,
+    "snr": 19.774940418932484,
+    "usable": true,
+    "attempts": 16,
+    "detected": 11,
+    "quiet": 10,
+    "separated": 5,
+    "delays": [
+     -636,
+     -610,
+     -415,
+     -320,
+     -122,
+     -119,
+     388,
+     650,
+     1393,
+     2918,
+     4831
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 2,
+    "channel": 4,
+    "score": 3.6091016583394513,
+    "snr": 58.006496936507475,
+    "usable": true,
+    "attempts": 8,
+    "detected": 6,
+    "quiet": 7,
+    "separated": 5,
+    "delays": [
+     -673,
+     -487,
+     -389,
+     437,
+     1431,
+     2630
+    ]
+   },
+   {
+    "task": "open_close",
+    "session": 2,
+    "channel": 26,
+    "score": 0.7841094148809898,
+    "snr": 4.847589320571972,
+    "usable": false,
+    "attempts": 6,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   }
+  ]
+ },
+ {
+  "person": "S8",
+  "blocks": [
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 19,
+    "score": 4.135934664863985,
+    "snr": 17.11000907872376,
+    "usable": true,
+    "attempts": 6,
+    "detected": 1,
+    "quiet": 6,
+    "separated": 1,
+    "delays": [
+     3741
+    ]
+   },
+   {
+    "task": "open_close",
+    "session": 1,
+    "channel": 19,
+    "score": 0.8609748240629376,
+    "snr": 8.265868258266234,
+    "usable": true,
+    "attempts": 6,
+    "detected": 1,
+    "quiet": 5,
+    "separated": 1,
+    "delays": [
+     2263
+    ]
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 18,
+    "score": 0.36461727461894594,
+    "snr": 4.017609739129379,
+    "usable": false,
+    "attempts": 16,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   },
+   {
+    "task": "single_fingers",
+    "session": 1,
+    "channel": 13,
+    "score": 0.25238410629652197,
+    "snr": 1.4667752845171174,
+    "usable": false,
+    "attempts": 16,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   },
+   {
+    "task": "single_fingers",
+    "session": 2,
+    "channel": 0,
+    "score": -0.12834305200652715,
+    "snr": 1.0875479958625127,
+    "usable": false,
+    "attempts": 16,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   },
+   {
+    "task": "single_fingers",
+    "session": 2,
+    "channel": 26,
+    "score": 0.4386979139336982,
+    "snr": 6.495578829528495,
+    "usable": false,
+    "attempts": 8,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   },
+   {
+    "task": "open_close",
+    "session": 2,
+    "channel": 1,
+    "score": 0.2418436980535773,
+    "snr": 2.515187580586606,
+    "usable": false,
+    "attempts": 6,
+    "detected": 0,
+    "quiet": 0,
+    "separated": 0,
+    "delays": []
+   }
+  ]
+ }
+]
