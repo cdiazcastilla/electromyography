@@ -10,3 +10,4 @@ node tools/validate-sci.mjs "$2" &
 "$PY" -I tools/patterns-sci.py "$2" &
 "$PY" -I tools/geometry_sci.py "$2" &
 wait
+"$PY" -I tools/explore_sci.py "$2"

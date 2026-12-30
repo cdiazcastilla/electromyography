@@ -1,0 +1,263 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,bm,graphicx,booktabs,caption,enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks,allcolors=teal!70!black]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}\newtheorem{remark}{Remark}
+\newcommand{\Pp}{\mathcal{P}_p}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{^{\!\top}}
+\DeclareMathOperator{\tr}{tr}\DeclareMathOperator{\GL}{GL}\DeclareMathOperator{\Var}{Var}\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\diag}{diag}
+\input{generated/numbers}
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1.tex }\makeatother
+\hypersetup{pdftitle={Session Drift and Calibrated Refusal in Riemannian Decoding of Surface EMG After Spinal Cord Injury},pdfauthor={Carlos Diaz}}
+\title{\bfseries Session Drift and Calibrated Refusal in Riemannian Decoding of Surface EMG After Spinal Cord Injury}
+\author{Carlos Diaz\\[2pt]\normalsize Independent researcher, Barranquilla, Colombia\\\normalsize\href{https://github.com/cdiazcastilla/electromyography}{github.com/cdiazcastilla/electromyography}}
+\date{30 December 2026\\[4pt]\small Preprint. Not peer reviewed.}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent
+Residual muscle activity can let people with severe motor disability control assistive technology, but a decoder must still work in a later session and must know when it does not. I re-analyse public 32-channel forearm surface electromyography (EMG) from eight people with spinal cord injury. Each attempted movement is represented by its spatial covariance, a point on the manifold of symmetric positive-definite matrices, and decoders trained in one session are tested in another. One participant was used for development; the rules were committed before the last four were opened. Opening against closing the hand transferred well: \TwoK{} of \TwoN{} attempts were correct after unsupervised alignment of the sessions. Four-movement decoding was usable in four of seven people and at or near chance in three. The answer to the primary question was negative: tangent-space decoding without alignment did not outperform channel amplitudes ($p=\TanP$). Alignment raised mean accuracy from \AmpFour\,\% to \AliFour\,\%, which is not statistically established with seven people ($p=\AliP$). Uncorrected confidence was \ConfRaw\,\% at \AccFour\,\% accuracy. I show why linear discriminants must become overconfident under drift, and test a one-parameter correction fitted without data from the new session. In an exploratory analysis it reduced the expected calibration error from \EceRaw{} to \EceTem{}. With a 70\,\% confidence limit the decoder then answered \KeepShare\,\% of attempts, \KeepAcc\,\% of them correctly, and gave no answer at all in the three people for whom decoding had failed, at the price of almost silencing one for whom it worked. Companion methods for single-channel control and for electrodermal activity are described and their present evidence is stated.
+\end{abstract}
+
+\section{Introduction}
+When movement and speech are severely limited, any remaining voluntary muscle activity is valuable. A proposed decision tree for near locked-in users considers residual EMG before brain signals~\cite{kennedy}. Decoding residual activity is feasible: Ceradini et al.\ report 92.5\,\% mean online accuracy for opening against closing the hand, and 74.2\,\% for single-finger flexion, in eight people with spinal cord injury~\cite{ceradini}.
+
+Two questions decide whether such a decoder is useful outside the laboratory. Does it still work in another session, when the electrodes have moved and the person's state has changed? And if it does not, does the system \emph{know}? A wrong command given with confidence is worse than no command. This paper studies both questions on the public recordings of~\cite{ceradini}.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A cross-session evaluation in people with spinal cord injury, with development and test participants separated and the negative results reported (Section~\ref{sec:results}).
+\item A short derivation of why linear discriminant decoders are overconfident under session drift (Proposition~\ref{prop:over}), and a convex one-parameter correction fitted only on earlier blocks (Proposition~\ref{prop:temp}).
+\item Two companion designs whose safety follows from their mathematics: a squeeze code in which no single error can produce another command, and an exact personal-baseline test for electrodermal activity (Section~\ref{sec:companion}).
+\item Open code, tests and result files for every number in this paper.
+\end{enumerate}
+The geometric tools themselves are established. Covariance matrices as points on a Riemannian manifold were introduced to brain--computer interfaces by Barachant et al.~\cite{barachant}, session-wise re-centring was proposed by Zanini et al.~\cite{zanini}, and Gowda and Miller applied the manifold view to hand gestures from surface EMG~\cite{gowda}.
+
+\section{Data}\label{sec:data}
+The dataset~\cite{data} contains eight participants (S1--S8) recorded in two sessions with a 32-channel dry forearm sleeve at 1000\,Hz. In each trial the participant attempted a cued movement for about five seconds. There are two tasks: opening against closing the hand, and a four-class task from the \texttt{single\_fingers} blocks. I use raw signals and only \emph{open-loop} blocks, in which no decoder output was shown, so that the original decoder cannot influence the behaviour. Channel 32 is flat in S1 and was excluded for everyone. No new recordings were made.
+
+Figure~\ref{fig:signal} shows why the problem is harder than it looks: activity often continues after the instructed release.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{generated/signal}
+\caption{Envelope of one channel in participant S1 (first block). Shaded: from the movement cue to the release cue. The muscle often stays active or is activated again afterwards. Derived from~\cite{data}, CC BY 4.0.}\label{fig:signal}\end{figure}
+
+\section{Decoding on the manifold of covariance matrices}\label{sec:method}
+\subsection{Representation}
+Signals are band-pass filtered (20--450\,Hz, Butterworth, design order 4) with notches at 50, 150 and 250\,Hz. For attempt $i$, $X_i\in\R^{T\times p}$ holds the samples from 1\,s after the cue to 0.3\,s before the release, with $p=31$. The attempt is described by
+\begin{equation}
+\hat C_i=\tfrac1T X_i\T X_i+I,\qquad C_i=(1-\lambda)\,\hat C_i+\lambda\,\diag(\hat C_i),\qquad \lambda=0.05 .
+\label{eq:cov}\end{equation}
+The diagonal measures how strongly each site is active and the off-diagonal part measures which sites act \emph{together}. The regularisation keeps $C_i$ in $\Pp$, the open cone of symmetric positive-definite $p\times p$ matrices, when channels are flat or duplicated.
+
+\subsection{Distance and mean}
+On $\Pp$ I use the affine-invariant metric~\cite{moakher,barachant} with distance
+\begin{equation}
+\delta(A,B)=\bigl\|\log\bigl(A^{-1/2}BA^{-1/2}\bigr)\bigr\|_F=\Bigl(\textstyle\sum_{k=1}^{p}\log^2\mu_k\Bigr)^{1/2},
+\label{eq:dist}\end{equation}
+where $\mu_k>0$ are the eigenvalues of $A^{-1}B$.
+
+\begin{proposition}[Invariance]\label{prop:inv}
+For every $W\in\GL(p)$, $\delta(WAW\T,WBW\T)=\delta(A,B)$.
+\end{proposition}
+\begin{proof}
+$(WAW\T)^{-1}(WBW\T)=W^{-\top}(A^{-1}B)W\T$ is similar to $A^{-1}B$, so both have the same eigenvalues $\mu_k$, and by \eqref{eq:dist} the same distance.
+\end{proof}
+If a change of electrode gain or of tissue mixing acts as $x\mapsto Wx$ on the channel vector, every covariance becomes $WCW\T$ and no distance changes. Euclidean distance between covariances lacks this property. The Fr\'echet mean
+\begin{equation}
+M(C_1,\dots,C_N)=\argmin_{M\in\Pp}\sum_{i=1}^{N}\delta^2(M,C_i)
+\label{eq:mean}\end{equation}
+exists and is unique~\cite{moakher}. It is characterised by $\sum_i\log(M^{-1/2}C_iM^{-1/2})=0$ and is computed with the fixed-point iteration
+\begin{equation}
+M\leftarrow M^{1/2}\exp\Bigl(\tfrac1N\textstyle\sum_i\log\bigl(M^{-1/2}C_iM^{-1/2}\bigr)\Bigr)M^{1/2}.
+\label{eq:iter}\end{equation}
+By Proposition~\ref{prop:inv} the objective in \eqref{eq:mean} is unchanged when all matrices and $M$ are transformed by $W$. Uniqueness then gives equivariance:
+\begin{equation}
+M(WC_1W\T,\dots,WC_NW\T)=W\,M(C_1,\dots,C_N)\,W\T .
+\label{eq:equi}\end{equation}
+
+\subsection{Tangent-space classifier}
+With $M$ the mean of the training attempts, each attempt is mapped to
+\begin{equation}
+S_i=\log\bigl(M^{-1/2}C_iM^{-1/2}\bigr),\qquad z_i=\operatorname{vec}_{\triangle}(S_i)\in\R^{p(p+1)/2},
+\label{eq:tangent}\end{equation}
+where $\operatorname{vec}_\triangle$ stacks the upper triangle with off-diagonal entries multiplied by $\sqrt2$. This makes the Euclidean length exact: $\|z_i\|_2=\|S_i\|_F=\delta(M,C_i)$. There are $496$ features and only tens of attempts, so I use linear discriminant analysis (LDA) with Ledoit--Wolf shrinkage of the within-class covariance~\cite{ledoit}. For features $z$ and classes $k=1,\dots,K$ this gives affine scores and a softmax posterior,
+\begin{equation}
+g_k(z)=w_k\T z+b_k,\qquad P(k\mid z)=\frac{e^{g_k(z)}}{\sum_j e^{g_j(z)}} .
+\label{eq:lda}\end{equation}
+
+\subsection{Unsupervised session alignment}
+Following~\cite{zanini}, each block $s$ is centred on its own mean $M_s$:
+\begin{equation}
+\tilde C_i=M_s^{-1/2}C_iM_s^{-1/2}.
+\label{eq:align}\end{equation}
+\begin{proposition}[What alignment removes]\label{prop:align}
+Let block $s'$ contain the same attempts as block $s$ seen through one mixing, $C'_i=WC_iW\T$. Then there is one orthogonal matrix $Q$ with $\tilde C'_i=Q\tilde C_iQ\T$ for all $i$. In particular $\delta(\tilde C'_i,\tilde C'_j)=\delta(\tilde C_i,\tilde C_j)$, and both aligned blocks have mean $I$.
+\end{proposition}
+\begin{proof}
+By \eqref{eq:equi}, $M_{s'}=WM_sW\T$. Put $Q=M_{s'}^{-1/2}WM_s^{1/2}$. Then $QQ\T=M_{s'}^{-1/2}WM_sW\T M_{s'}^{-1/2}=I$, and $\tilde C'_i=M_{s'}^{-1/2}WC_iW\T M_{s'}^{-1/2}=Q\,(M_s^{-1/2}C_iM_s^{-1/2})\,Q\T$. The remaining claims follow from Proposition~\ref{prop:inv} and \eqref{eq:equi}.
+\end{proof}
+\begin{remark}\label{rem:limits}
+This also shows the limits. The rotation $Q$ is \emph{not} removed, and it moves the features of a classifier trained on the first block. Real blocks are not the same attempts: if the proportions of the movements differ, $M_s$ differs for that reason alone. The regularisation in \eqref{eq:cov} makes the invariance approximate. Alignment uses no labels, but \eqref{eq:align} uses \emph{all} attempts of the new block and is therefore an offline result.
+\end{remark}
+For use during operation, an online version replaces $M_s$ for the $n$-th attempt of the new block by the Fr\'echet mean of the attempts seen so far, $C_1,\dots,C_n$, and the training mean counted as one additional attempt.
+
+\section{Why the decoder is overconfident, and a correction}\label{sec:conf}
+\begin{proposition}[Confidence grows along drift]\label{prop:over}
+Let a drift move the features from $z$ to $z+t\Delta$, $t\ge0$. If $k^\star$ is the unique maximiser of $w_k\T\Delta$, with gap $\gamma=w_{k^\star}\T\Delta-\max_{j\ne k^\star}w_j\T\Delta>0$, then there is a constant $c(z)$ with
+\[
+1-P(k^\star\mid z+t\Delta)\;\le\;(K-1)\,c(z)\,e^{-\gamma t}.
+\]
+\end{proposition}
+\begin{proof}
+From \eqref{eq:lda}, $1-P(k^\star\mid\cdot)\le\sum_{j\ne k^\star}e^{g_j-g_{k^\star}}$. Along the ray, $g_j-g_{k^\star}=g_j(z)-g_{k^\star}(z)+t\,(w_j-w_{k^\star})\T\Delta\le g_j(z)-g_{k^\star}(z)-\gamma t$. Take $c(z)=\max_{j\neq k^\star}e^{g_j(z)-g_{k^\star}(z)}$.
+\end{proof}
+The class $k^\star$ depends on the direction of the drift and not on the movement attempted. A large drift thus sends all attempts to one class \emph{with a confidence that tends to one}. The posterior in \eqref{eq:lda} answers ``which class, if the new data follow the old distribution?'' and cannot express that they do not.
+
+\paragraph{Correction.} Dividing the scores by a temperature~$T$, as proposed for neural networks~\cite{guo}, gives $P_\beta(k\mid z)\propto e^{\beta g_k(z)}$ with $\beta=1/T$. Here $\beta$ is chosen on training attempts, each predicted from the \emph{other blocks} of session~1, so that ordinary block-to-block drift is part of the fit:
+\begin{equation}
+\hat\beta=\argmin_{0<\beta\le5}L(\beta),\qquad L(\beta)=\frac1N\sum_{i=1}^{N}\Bigl[\log\textstyle\sum_k e^{\beta g_{k}(z_i)}-\beta g_{y_i}(z_i)\Bigr].
+\label{eq:temp}\end{equation}
+\begin{proposition}\label{prop:temp}
+$L$ is convex, the predicted classes do not depend on $\beta$, and at an interior minimum the mean score of the true class equals its expectation under the model, $\frac1N\sum_i g_{y_i}(z_i)=\frac1N\sum_i\sum_kP_{\hat\beta}(k\mid z_i)\,g_k(z_i)$. If every training attempt is predicted correctly with positive margin, $L$ is strictly decreasing and has no finite minimiser.
+\end{proposition}
+\begin{proof}
+$L'(\beta)=\frac1N\sum_i\bigl(\mathbb E_{P_\beta}[g_k(z_i)]-g_{y_i}(z_i)\bigr)$ and $L''(\beta)=\frac1N\sum_i\Var_{P_\beta}[g_k(z_i)]\ge0$, which gives convexity and the stationarity condition. Scaling by $\beta>0$ preserves the order of the scores. If $g_{y_i}(z_i)>g_k(z_i)$ for all $k\ne y_i$ and all $i$, each term of $L'$ is negative.
+\end{proof}
+The bound $\beta\le5$ handles the last case. Since tempering keeps the predictions, it cannot raise accuracy; it can only make the confidence honest. Because $T$ differs between people, it does change \emph{whose} attempts pass a common confidence limit.
+
+\section{Evaluation protocol}\label{sec:protocol}
+\paragraph{Decoders.} The \emph{amplitude} baseline uses the logarithm of the median root-mean-square value in 250\,ms windows for each channel, minus its mean over channels, with the same LDA. It is compared with the \emph{tangent space} decoder and its \emph{aligned} version.
+\paragraph{Training and test.} All cross-session results train on session~1 and test on session~2 of the same person. S5 has no open-loop open/close block in session~2.
+\paragraph{What was fixed when.} All methods were developed on S1. The primary question, fixed before S5--S8 were opened by any method, is whether the tangent-space decoder beats amplitude on four movements across S2--S8. A first version of the geometry code had been run on S1--S4 when numerical tests of Proposition~\ref{prop:inv} and equation~\eqref{eq:equi} revealed an error in its matrix exponential. Those results were discarded, the error was corrected and no other setting was changed. I therefore also report S5--S8 separately. Alignment is a secondary question. \textbf{The online version, the drift analysis and the temperature correction are exploratory}: they were planned after the main results were known, and each was run with a single setting.
+\paragraph{Statistics.} Participants are the unit of analysis. Decoders are compared with a two-sided exact sign-flip test on the per-person difference in accuracy. With seven people the smallest possible $p$ is $2/2^7\approx0.016$; with four it is $0.125$. Decoding within a person is tested with 500 permutations of the labels within blocks. Calibration uses the expected calibration error (ECE) with ten equal bins and the area under the risk--coverage curve (AURC), both pooled over attempts.
+
+\section{Results}\label{sec:results}
+\subsection{Is there a pattern in every person?}
+Yes. When single blocks are left out, so that blocks of both sessions are available for training, the amplitude decoder is above chance in all eight people on both tasks (Table~\ref{tab:blocks}).
+\begin{table}[t]\centering\small\caption{Amplitude decoder, leave-one-block-out. With 500 permutations, $p$ cannot be below 0.002.}\label{tab:blocks}
+\begin{tabular}{lrrrr}\toprule &\multicolumn{2}{c}{Open/close (chance 50\,\%)}&\multicolumn{2}{c}{Four movements (chance 25\,\%)}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}Person&correct&$p$&correct&$p$\\\midrule
+\tabinput{generated/blocks}\bottomrule\end{tabular}\end{table}
+
+\subsection{Does it survive a new session?}
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{4.2pt}\caption{Trained on session 1, tested on session 2. Attempts correct per person, and mean accuracy over people (\%). S1 is the development participant. $^\dagger$Exploratory.}\label{tab:sessions}
+\begin{tabular}{lrrrrrrrrrr}\toprule &S1&S2&S3&S4&S5&S6&S7&S8&S2--8&S5--8\\\midrule
+\tabinput{generated/sessions}\bottomrule\end{tabular}\end{table}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{generated/sessions}
+\caption{Accuracy in the new session. Each row is one person. A filled dot inside a ring means equal results.}\label{fig:sessions}\end{figure}
+Table~\ref{tab:sessions} and Figure~\ref{fig:sessions} give the cross-session results.
+\begin{itemize}
+\item \textbf{Two movements transfer.} With alignment \TwoK{} of \TwoN{} attempts were correct (mean \AliTwo\,\%, amplitude \AmpTwo\,\%).
+\item \textbf{Four movements transfer in some people only.} S2, S3, S4 and S6 keep a usable pattern. S5, S7 and S8 are at or near chance with every decoder.
+\item \textbf{Primary question: no.} The tangent-space decoder was better than amplitude in \TanBetter{} person and worse in \TanWorse{} of seven ($p=\TanP$).
+\item \textbf{Alignment is promising but not established.} It was better than amplitude in \AliBetter{} and worse in \AliWorse{} of seven people ($p=\AliP$). In S5--S8 alone there was no advantage (better in \AliCleanBetter, worse in \AliCleanWorse, $p=\AliCleanP$).
+\item \textbf{Online alignment} reached \OnFour\,\% on four movements against \AliFour\,\% offline, and \OnTwo\,\% against \AliTwo\,\% on two. Future attempts are thus not essential.
+\end{itemize}
+Longer signals helped little (Table~\ref{tab:length}): most of the information is present in the first 250--500\,ms of the analysed period.
+\begin{table}[t]\centering\small\caption{Mean accuracy (\%) on four movements across S2--S8 against the length of the test signal, starting 1\,s after the cue.}\label{tab:length}
+\begin{tabular}{lrrrrr}\toprule&250\,ms&500\,ms&1000\,ms&2000\,ms&3500\,ms\\\midrule
+\tabinput{generated/length}\bottomrule\end{tabular}\end{table}
+
+\subsection{How far do the sessions drift? (exploratory)}\label{sec:drift}
+The distance \eqref{eq:dist} between the mean covariances of two blocks was larger across sessions than within session~1 or~2 in all \DriftMore{} of \DriftAll{} person--task combinations (Figure~\ref{fig:drift}, left). The largest shifts on four movements, in S5 and S7, went with failure of the decoder. Size alone does not explain failure: S8 drifted little and failed too, but it also had the weakest pattern in Table~\ref{tab:blocks}. In S5 the amplitude decoder assigned \emph{every} attempt of session~2 to one class, which is the behaviour described by Proposition~\ref{prop:over}.
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{generated/drift}
+\caption{Four movements. Left: mean distance between blocks of the same and of different sessions, with the accuracy of the aligned decoder. Right: reliability of the aligned decoder in S2--S8 before and after tempering, in five confidence bins (bins with fewer than five attempts omitted; larger markers hold more attempts).}\label{fig:drift}\end{figure}
+
+\subsection{Can the decoder know when not to answer? (exploratory)}\label{sec:refuse}
+\begin{table}[t]\centering\small\caption{Aligned decoder, four movements, \NFour{} attempts of S2--S8. Last columns: share of attempts answered / accuracy of those answers (\%) at three confidence limits.}\label{tab:cal}
+\begin{tabular}{lrrrrrrr}\toprule&Accuracy&Confidence&ECE&AURC&$\ge0.5$&$\ge0.7$&$\ge0.9$\\\midrule
+\tabinput{generated/calibration}\bottomrule\end{tabular}\end{table}
+\begin{table}[t]\centering\small\caption{Effect of tempering per person. ``Answered'' counts attempts with confidence of at least 0.7 after tempering. $^\ddagger$At the edge of the search range, as happens when the training attempts are separated without error (Proposition~\ref{prop:temp}).}\label{tab:temp}
+\begin{tabular}{lrrrrrrr}\toprule&&&\multicolumn{2}{c}{Confidence (\%)}&\multicolumn{3}{c}{Attempts}\\\cmidrule(lr){4-5}\cmidrule(lr){6-8}Person&$T$&Accuracy (\%)&before&after&answered&correct&all\\\midrule
+\tabinput{generated/temperature}\bottomrule\end{tabular}\end{table}
+Before correction the decoder stated \ConfRaw\,\% confidence at \AccFour\,\% accuracy. A limit of 0.7 removed almost nothing: \RawKeepShare\,\% of attempts were answered, \RawKeepAcc\,\% correctly. After tempering the ECE fell from \EceRaw{} to \EceTem{} (Table~\ref{tab:cal}), and at the same limit \KeepShare\,\% of attempts were answered, \KeepK{} of \KeepN{} (\KeepAcc\,\%) correctly.
+
+Table~\ref{tab:temp} shows what happened. In S5, S7 and S8, where decoding had failed, the corrected decoder answered \emph{nothing}. In S2 and S4 it answered everything. This was possible because the instability was already visible between the blocks of session~1. The price is excessive caution: S6 was decoded correctly in most attempts and was almost silenced. The correction therefore acts mainly as a gate between people. It does not sort good from bad attempts any better than before, as the unchanged AURC shows (\AurcRaw{} against \AurcTem{}).
+
+\section{Companion methods}\label{sec:companion}
+Not every user can wear 32 electrodes, and intention is not the only useful signal. Two further designs are part of the open code. \textbf{Their evidence is mostly from simulation} and they are described for completeness.
+
+\subsection{One channel: a squeeze code}
+The filtered signal $x$ passes through the Teager--Kaiser operator $\psi[n]=x[n]^2-x[n-1]\,x[n+1]$, which improves the detection of muscle onset~\cite{li,solnik}. For $x[n]=A\cos(\omega n+\varphi)$ it equals $A^2\sin^2\omega$, so it responds to amplitude and frequency together. A 5\,Hz low-pass filter and a square root give an envelope, and a personal double threshold with a minimum duration, in the tradition of~\cite{hodges}, yields contractions that are classified by length as short or long.
+
+Commands are words over $\{\mathrm S,\mathrm L\}$. The code book admits a word only if its Levenshtein distance $d$ to every other word is at least two.
+\begin{proposition}
+If $d(u,v)\ge2$ for all distinct words of the code book, then one missed, one extra or one misclassified squeeze never turns one command into another.
+\end{proposition}
+\begin{proof}
+Each such error is one edit, so the observed word $r$ satisfies $d(u,r)\le1$. If $r=v\ne u$ were a command, then $d(u,v)\le1$, a contradiction.
+\end{proof}
+In simulation with a motor-unit pool model after~\cite{fuglevand}, \RhythmWrong{} of \RhythmN{} rhythms produced a wrong command. The code does not protect against involuntary activity: with twelve simulated spasms per minute and no intention, \RhythmSpasm{} commands per hour were triggered.
+
+The recordings of Section~\ref{sec:data} show the limit of a single threshold. Table~\ref{tab:det} counts attempts for which the muscle was quiet before the cue \emph{and} the onset was found. Results are far below the simulation, in which at least 99.9\,\% of ordinary squeezes were detected, because muscles do not return to rest as the model assumes. Attempts here last seconds, so this is not a test of short squeezes.
+\begin{table}[t]\centering\small\caption{One-channel detector on the spinal cord injury recordings: attempts with a quiet muscle before and a detected onset. The channel and thresholds were set on the first four attempts of each block. Refused blocks count as missed.}\label{tab:det}
+\begin{tabular}{lrrrrrrrr}\toprule&S1&S2&S3&S4&S5&S6&S7&S8\\\midrule
+\tabinput{generated/detector}\bottomrule\end{tabular}\end{table}
+
+\subsection{Electrodermal activity: arousal against a personal baseline}
+Electrodermal activity (EDA) reflects sympathetic arousal. It is slow and involuntary, so it can provide context but not control. It is also not available in everyone: the sympathetic skin response of the palm was absent in complete spinal cord injury above T6~\cite{cariga}. The method must therefore be able to say ``no information''.
+
+\paragraph{Deconvolution.} In the spirit of~\cite{benedek}, conductance $y$ is modelled as a driver $d$ convolved with a biexponential response, here sampled as $h[n]=a^n-b^n$ with $a=e^{-\Delta/\tau_1}$, $b=e^{-\Delta/\tau_2}$, $\Delta=0.125$\,s, $\tau_1=2$\,s and $\tau_2=0.75$\,s. Its transfer function is
+\[
+H(z)=\frac{(a-b)z^{-1}}{(1-az^{-1})(1-bz^{-1})}
+\]
+and has an exact inverse, so that, up to one sample of delay,
+\begin{equation}
+d[n]=\frac{y[n]-(a+b)\,y[n-1]+ab\,y[n-2]}{a-b}.
+\label{eq:deconv}\end{equation}
+White sensor noise of standard deviation $\sigma$ is amplified in the driver to
+\[\sigma_d=\sigma\,\frac{\sqrt{1+(a+b)^2+a^2b^2}}{a-b}\approx24\,\sigma .\] This explains why the signal must be smoothed first and why a noisy sensor must be declared uninformative and not interpreted. Quality rules follow~\cite{kleckner}, and responses below 0.05\,\textmu S are ignored.
+
+\paragraph{Personal baseline.} Let $K$ responses be counted in a baseline of duration $T_0$ and $k$ in a later window of duration $\tau$. With Poisson counts of rate $\lambda$ and the Jeffreys prior $\lambda^{-1/2}$, the posterior is $\lambda\mid K\sim\mathrm{Gamma}(K+\tfrac12,T_0)$. Integrating it out gives a negative binomial predictive distribution,
+\begin{equation}
+P(k\mid K)=\frac{\Gamma(k+K+\frac12)}{\Gamma(K+\frac12)\,k!}\Bigl(\frac{T_0}{T_0+\tau}\Bigr)^{K+\frac12}\Bigl(\frac{\tau}{T_0+\tau}\Bigr)^{k}.
+\label{eq:nb}\end{equation}
+Arousal is called elevated if $P(k'\ge k\mid K)<0.01$. The uncertainty of a short baseline widens \eqref{eq:nb} automatically.
+
+In simulation \ArousalRest\,\% of people were flagged at rest and \ArousalMax\,\% at the highest arousal setting. On one public 150\,s recording~\cite{neurokit} (Figure~\ref{fig:eda}) a response followed \EdaHit{} of \EdaStim{} stimuli, which is compatible with chance ($p=\EdaP$). This shows that the method runs on a real signal. It does not show that it detects stress, and generalisation is a known weakness in this field~\cite{vos}.
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{generated/eda}
+\caption{Public skin conductance recording~\cite{neurokit}. Dots: detected responses. Dashed lines: stimuli.}\label{fig:eda}\end{figure}
+
+\section{Discussion}
+\paragraph{The representation was not the bottleneck.} Without alignment, the full covariance transferred no better than channel amplitudes. The invariance of Proposition~\ref{prop:inv} concerns distances \emph{between} attempts of one session. A classifier trained at the mean of one session is still displaced when the mean moves, and with 496 features it has more directions in which to be displaced. Alignment addresses exactly this displacement, which agrees with the direction of the results, although seven people are too few to establish it.
+
+\paragraph{Honest confidence may matter more than accuracy.} For an assistive device, three users for whom the system silently fails are a more serious problem than a moderate mean accuracy. Proposition~\ref{prop:over} says that this failure is built into linear discriminants under drift. The temperature fitted between earlier blocks turned confident errors into silence. A practical system could then ask for a short recalibration.
+
+\paragraph{Limitations.} This is a re-analysis of eight people from one study, with cued attempts of several seconds. S2--S4 had been processed by the discarded early version, and only four people form a fully untouched test. The results of Sections~\ref{sec:drift} and~\ref{sec:refuse} are exploratory and need confirmation on new data; the ECE and coverage figures pool attempts that are not independent within a person. The movements were equally frequent in each block, which favours alignment (Remark~\ref{rem:limits}). The online version was evaluated on recordings, not with users. No recording contains EMG and EDA from the same person.
+
+\paragraph{Next steps.} (i)~A confirmatory test, with the analysis registered in advance, of tempering and online alignment on an independent dataset. (ii)~A rule that separates good from bad attempts within a person, which tempering does not provide. (iii)~Estimating the residual rotation $Q$ of Proposition~\ref{prop:align} from a few labelled attempts. (iv)~Recordings with clinical partners, under ethics approval, of movements that participants can repeat comfortably from day to day.
+
+\section*{Reproducibility and disclosure}
+Code, tests and result files: \url{https://github.com/cdiazcastilla/electromyography}. The recordings are available from their authors under CC BY 4.0~\cite{data} and are not redistributed; those authors are not involved in this work. Software, analysis and text were prepared with the assistance of an AI system (Claude, Anthropic) under the author's direction. This work received no funding. It is not a medical device and makes no diagnostic claim.
+
+The interest in personal models and refusal comes from the author's earlier work on DeeprVoice (\url{https://deeprvoice.com}), an assistive-communication application for people who have lost their voice.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem{kennedy} P.~R. Kennedy and K.~D. Adams. A decision tree for brain-computer interface devices. \emph{IEEE Trans. Neural Syst. Rehabil. Eng.}, 11(2):148--150, 2003. \href{https://doi.org/10.1109/TNSRE.2003.814420}{doi:10.1109/TNSRE.2003.814420}
+\bibitem{ceradini} M.~Ceradini, E.~Losanno, F.~I. Serdana, et al. Easy-to-use EMG system to decode hand movements in people with spinal cord injury. \emph{J. Neural Eng.}, 23(4), 2026. \href{https://doi.org/10.1088/1741-2552/ae90ec}{doi:10.1088/1741-2552/ae90ec}
+\bibitem{data} M.~Ceradini, E.~Losanno and S.~Micera. Easy-to-use EMG system to decode hand movements in people with spinal cord injury dataset. Zenodo, 2025. CC BY 4.0. \href{https://doi.org/10.5281/zenodo.17611318}{doi:10.5281/zenodo.17611318}
+\bibitem{barachant} A.~Barachant, S.~Bonnet, M.~Congedo and C.~Jutten. Multiclass brain-computer interface classification by Riemannian geometry. \emph{IEEE Trans. Biomed. Eng.}, 59(4):920--928, 2012. \href{https://doi.org/10.1109/TBME.2011.2172210}{doi:10.1109/TBME.2011.2172210}
+\bibitem{zanini} P.~Zanini, M.~Congedo, C.~Jutten, S.~Said and Y.~Berthoumieu. Transfer learning: a Riemannian geometry framework with applications to brain-computer interfaces. \emph{IEEE Trans. Biomed. Eng.}, 65(5):1107--1116, 2018. \href{https://doi.org/10.1109/TBME.2017.2742541}{doi:10.1109/TBME.2017.2742541}
+\bibitem{gowda} H.~T. Gowda and L.~M. Miller. Topology of surface electromyogram signals: hand gesture decoding on Riemannian manifolds. \emph{J. Neural Eng.}, 21(3), 2024. \href{https://doi.org/10.1088/1741-2552/ad5107}{doi:10.1088/1741-2552/ad5107}
+\bibitem{moakher} M.~Moakher. A differential geometric approach to the geometric mean of symmetric positive-definite matrices. \emph{SIAM J. Matrix Anal. Appl.}, 26(3):735--747, 2005.
+\bibitem{ledoit} O.~Ledoit and M.~Wolf. A well-conditioned estimator for large-dimensional covariance matrices. \emph{J. Multivar. Anal.}, 88(2):365--411, 2004. \href{https://doi.org/10.1016/S0047-259X(03)00096-4}{doi:10.1016/S0047-259X(03)00096-4}
+\bibitem{guo} C.~Guo, G.~Pleiss, Y.~Sun and K.~Q. Weinberger. On calibration of modern neural networks. In \emph{Proc. ICML}, PMLR 70:1321--1330, 2017. \href{https://arxiv.org/abs/1706.04599}{arXiv:1706.04599}
+\bibitem{li} X.~Li, P.~Zhou and A.~S. Aruin. Teager--Kaiser energy operation of surface EMG improves muscle activity onset detection. \emph{Ann. Biomed. Eng.}, 35(9):1532--1538, 2007. \href{https://doi.org/10.1007/s10439-007-9320-z}{doi:10.1007/s10439-007-9320-z}
+\bibitem{solnik} S.~Solnik, P.~Rider, K.~Steinweg, P.~DeVita and T.~Hortob\'agyi. Teager--Kaiser energy operator signal conditioning improves EMG onset detection. \emph{Eur. J. Appl. Physiol.}, 110(3):489--498, 2010. \href{https://doi.org/10.1007/s00421-010-1521-8}{doi:10.1007/s00421-010-1521-8}
+\bibitem{hodges} P.~W. Hodges and B.~H. Bui. A comparison of computer-based methods for the determination of onset of muscle contraction using electromyography. \emph{Electroencephalogr. Clin. Neurophysiol.}, 101(6):511--519, 1996. \href{https://doi.org/10.1016/s0013-4694(96)95190-5}{doi:10.1016/s0013-4694(96)95190-5}
+\bibitem{fuglevand} A.~J. Fuglevand, D.~A. Winter and A.~E. Patla. Models of recruitment and rate coding organization in motor-unit pools. \emph{J. Neurophysiol.}, 70(6):2470--2488, 1993. \href{https://doi.org/10.1152/jn.1993.70.6.2470}{doi:10.1152/jn.1993.70.6.2470}
+\bibitem{cariga} P.~Cariga, M.~Catley, C.~J. Mathias, G.~Savic, H.~L. Frankel and P.~H. Ellaway. Organisation of the sympathetic skin response in spinal cord injury. \emph{J. Neurol. Neurosurg. Psychiatry}, 72(3):356--360, 2002. \href{https://doi.org/10.1136/jnnp.72.3.356}{doi:10.1136/jnnp.72.3.356}
+\bibitem{benedek} M.~Benedek and C.~Kaernbach. A continuous measure of phasic electrodermal activity. \emph{J. Neurosci. Methods}, 190(1):80--91, 2010. \href{https://doi.org/10.1016/j.jneumeth.2010.04.028}{doi:10.1016/j.jneumeth.2010.04.028}
+\bibitem{kleckner} I.~R. Kleckner, R.~M. Jones, O.~Wilder-Smith, et al. Simple, transparent, and flexible automated quality assessment procedures for ambulatory electrodermal activity data. \emph{IEEE Trans. Biomed. Eng.}, 65(7):1460--1467, 2018. \href{https://doi.org/10.1109/TBME.2017.2758643}{doi:10.1109/TBME.2017.2758643}
+\bibitem{neurokit} D.~Makowski, T.~Pham, Z.~J. Lau, et al. NeuroKit2: a Python toolbox for neurophysiological signal processing. \emph{Behav. Res. Methods}, 53(4):1689--1696, 2021. Example recording, MIT licence. \href{https://doi.org/10.3758/s13428-020-01516-y}{doi:10.3758/s13428-020-01516-y}
+\bibitem{vos} G.~Vos, K.~Trinh, Z.~Sarnyai and M.~Rahimi Azghadi. Generalizable machine learning for stress monitoring from wearable devices: a systematic literature review. \emph{Int. J. Med. Inform.}, 173:105026, 2023. \href{https://doi.org/10.1016/j.ijmedinf.2023.105026}{doi:10.1016/j.ijmedinf.2023.105026}
+\end{thebibliography}
+\end{document}

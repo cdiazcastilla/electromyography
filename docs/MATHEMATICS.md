@@ -44,7 +44,7 @@ removes *W* up to a rotation, **without using a single label**. That rotation is
 
 ## 4. When should it refuse?
 
-- **Patterns.** An answer is given only if the posterior probability of the best class passes a limit. [VALIDATION.md](VALIDATION.md) shows how accuracy and the share of attempts answered move against each other. In a new session this limit works badly: the posterior stays high even when the answer is wrong, because the classifier assumes that the new data follow the old distribution.
+- **Patterns.** An answer is given only if the posterior probability of the best class passes a limit. [VALIDATION.md](VALIDATION.md) shows how accuracy and the share of attempts answered move against each other. In a new session this limit works badly: the posterior stays high even when the answer is wrong, because the classifier assumes that the new data follow the old distribution. The [paper](../paper/paper.pdf) derives this and tests a convex one-parameter correction.
 - **Rhythms** (`src/emg/rhythm.js`). Commands are words over {short, long}. Any two are at least 2 edits apart in Levenshtein distance, so one missed, extra or misread squeeze can never produce another command. The test suite checks every single-edit error.
 
 ## 5. Skin conductance `src/eda/processor.js`

@@ -6,6 +6,8 @@ Reading intention from muscle signals (EMG) and arousal from skin conductance (E
 
 ![The demo: a taught squeeze rhythm is recognised, with live muscle and skin signals beside it](docs/figures/demo.png)
 
+**Read the paper: [Session Drift and Calibrated Refusal in Riemannian Decoding of Surface EMG After Spinal Cord Injury](paper/paper.pdf)** (preprint, not peer reviewed).
+
 ## The questions
 
 1. **Which movement did the person attempt?** Each attempt becomes a covariance matrix, treated as a point on a curved space where distance does not change when electrodes are re-gained or mixed.
@@ -27,7 +29,7 @@ Eight people with spinal cord injury, public recordings. One person was used for
 - **Opening against closing the hand carries over to a new session**: 58 of 60 attempts with alignment.
 - **Four movements do not, for everyone.** Four people kept a usable pattern. The other three fell to chance level with every method, although all three were above chance when blocks from both sessions were available for training.
 - **Geometry alone did not beat the simple baseline.** That was the main question, and the answer was no (better in 1 person, worse in 4, p = 0.19). The gain with alignment was a secondary question and is not statistically established (p = 0.31).
-- **The decoder does not know when it is wrong.** Accepting only answers with 99 % confidence raised accuracy from 54 % to just 59 %. A better refusal rule for a new session is the most important open problem.
+- **Uncorrected, the decoder does not know when it is wrong**: 98 % confidence at 54 % accuracy. A one-parameter correction, fitted without the new session, cut the calibration error from 0.44 to 0.07. At a 70 % confidence limit it then answered 29 % of attempts, 95 % of them correctly, and stayed silent in the three people for whom decoding failed. It also nearly silenced one person for whom it worked. This analysis is exploratory and needs confirmation.
 - **A one-channel threshold is not enough** for these recordings. It works well in simulation and poorly here, because the muscle often stays active between attempts.
 - In simulation, squeeze rhythms gave no wrong command in 1,600 attempts, but frequent spasms alone still triggered about six per hour.
 
@@ -44,6 +46,8 @@ Open [`dist/demo.html`](dist/demo.html) in a browser. It is one file and works o
 | Contraction detector, fatigue, rhythms | `src/emg/` |
 | Skin conductance: quality, deconvolution, personal baseline | `src/eda/` |
 | Covariance geometry and movement patterns | `tools/geometry_sci.py`, `tools/patterns-sci.py` |
+| Drift, online alignment, confidence correction | `tools/explore_sci.py` |
+| Paper source | `paper/` |
 | Gaze binding, presence check | `src/security/` |
 | Motor-unit and sudomotor simulators | `src/sim/` |
 
