@@ -46,7 +46,7 @@ Open [`dist/demo.html`](dist/demo.html) in a browser. It is one file and works o
 | Contraction detector, fatigue, rhythms | `src/emg/` |
 | Skin conductance: quality, deconvolution, personal baseline | `src/eda/` |
 | Covariance geometry and movement patterns | `tools/geometry_sci.py`, `tools/patterns-sci.py` |
-| Drift, online alignment, confidence correction | `tools/explore_sci.py` |
+| Drift, sequential alignment, temperature scaling | `tools/explore_sci.py` |
 | Paper source | `paper/` |
 | Gaze binding, presence check | `src/security/` |
 | Motor-unit and sudomotor simulators | `src/sim/` |

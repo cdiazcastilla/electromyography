@@ -105,7 +105,7 @@ def table(name, lines):
 
 # Table: next-session accuracy
 METHODS = [("Amplitude (baseline)", lambda t: lambda p: R[p][t]["amplitude"]), ("Tangent space", lambda t: lambda p: R[p][t]["tangent"]),
-           ("Tangent space, aligned", lambda t: lambda p: R[p][t]["aligned"]), (r"Aligned online$^\dagger$", lambda t: lambda p: X[p][t]["online"])]
+           ("Tangent space, aligned", lambda t: lambda p: R[p][t]["aligned"]), (r"Aligned, sequential$^\dagger$", lambda t: lambda p: X[p][t]["online"])]
 lines = []
 for task, title in ((TWO, r"\multicolumn{11}{l}{\textit{Opening against closing the hand (chance 50\,\%)}}\\"), (FOUR, r"\addlinespace\multicolumn{11}{l}{\textit{Four movements (chance 25\,\%)}}\\")):
     lines.append(title)
@@ -124,7 +124,7 @@ def sign_flip(get, base, who, task=FOUR):
 amp, tan, ali = (METHODS[i][1](FOUR) for i in range(3))
 for key, g, who in (("Tan", tan, people), ("Ali", ali, people), ("AliClean", ali, CLEAN)):
     b, w, p = sign_flip(g, amp, who)
-    macros |= {f"{key}Better": b, f"{key}Worse": w, f"{key}P": f"{p:.2f}"}
+    macros |= {f"{key}Better": b, f"{key}Worse": w, f"{key}P": f"{p:.2f}", f"{key}Min": f"{2.0 ** (1 - b - w) + 1e-9:.3f}"}
 
 # Table: across blocks, both sessions available
 table("blocks", [[p, *(v for t in (TWO, FOUR) for v in (f"{W[p][t]['blocks']['correct']}/{W[p][t]['blocks']['n']}", f"{W[p][t]['blocks']['p']:.3f}"))] for p in ALL])
@@ -148,7 +148,7 @@ def aurc(v):
 
 raw, tem = pool(ali), pool(lambda p: X[p][FOUR]["tempered"])
 table("calibration", [[n, f"{100 * v[:, 0].mean():.0f}", f"{100 * v[:, 1].mean():.0f}", f"{ece(v):.2f}", f"{aurc(v):.2f}",
-                       *(f"{100 * (v[:, 1] >= c).mean():.0f} / {100 * v[v[:, 1] >= c, 0].mean():.0f}" for c in (0.5, 0.7, 0.9))] for n, v in (("Before", raw), ("After tempering", tem))])
+                       *(f"{100 * (v[:, 1] >= c).mean():.0f} / {100 * v[v[:, 1] >= c, 0].mean():.0f}" for c in (0.5, 0.7, 0.9))] for n, v in (("Before", raw), ("After scaling", tem))])
 macros |= {"EceRaw": f"{ece(raw):.2f}", "EceTem": f"{ece(tem):.2f}", "AurcRaw": f"{aurc(raw):.2f}", "AurcTem": f"{aurc(tem):.2f}", "ConfRaw": f"{100 * raw[:, 1].mean():.0f}",
            "NFour": len(raw), "AccFour": f"{100 * raw[:, 0].mean():.0f}"}
 keep = tem[tem[:, 1] >= 0.7]
@@ -182,7 +182,7 @@ a.tick_params(length=0)
 a.legend(frameon=False, loc="upper left", bbox_to_anchor=(-0.05, 1.2), ncol=2, fontsize=8, handletextpad=0.2)
 b.plot([0, 100], [0, 100], color=SOFT, lw=1, ls=(0, (4, 3)))
 b.text(30, 36, "perfect calibration", rotation=37, color=SOFT, fontsize=8, ha="center")
-for v, c, n, fill in ((raw, ORANGE, "before", "white"), (tem, BLUE, "after tempering", BLUE)):
+for v, c, n, fill in ((raw, ORANGE, "before", "white"), (tem, BLUE, "after scaling", BLUE)):
     k = np.minimum((v[:, 1] * 5).astype(int), 4)
     pts = [(100 * v[k == i, 1].mean(), 100 * v[k == i, 0].mean(), (k == i).sum()) for i in range(5) if (k == i).sum() >= 5]
     b.plot([q[0] for q in pts], [q[1] for q in pts], color=c, lw=1.4)
