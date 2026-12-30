@@ -1,0 +1,16 @@
+{
+  "name": "eda-emg-secure-access",
+  "version": "0.1.0",
+  "description": "Research prototype: EMG as a voluntary click and EDA as a safety layer for accessible banking. Not a medical device.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test test/*.test.mjs",
+    "build": "node tools/build-demo.mjs",
+    "validate": "node tools/validate.mjs",
+    "validate:real": "node tools/validate-real.mjs",
+    "report": "node tools/report.mjs"
+  }
+}

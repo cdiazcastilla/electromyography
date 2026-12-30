@@ -1,0 +1,47 @@
+[
+ {
+  "name": "Rest",
+  "hours": 10,
+  "clicks": 0,
+  "long": 0,
+  "spasms": 0,
+  "perHour": 0,
+  "upper95": 0.2995732273553991
+ },
+ {
+  "name": "Rest, 60 Hz pickup 30 uV",
+  "hours": 10,
+  "clicks": 0,
+  "long": 0,
+  "spasms": 0,
+  "perHour": 0,
+  "upper95": 0.2995732273553991
+ },
+ {
+  "name": "Rest, ECG crosstalk 40 uV",
+  "hours": 10,
+  "clicks": 0,
+  "long": 0,
+  "spasms": 0,
+  "perHour": 0,
+  "upper95": 0.2995732273553991
+ },
+ {
+  "name": "Electrode bumps, 4 per min",
+  "hours": 10,
+  "clicks": 0,
+  "long": 0,
+  "spasms": 0,
+  "perHour": 0,
+  "upper95": 0.2995732273553991
+ },
+ {
+  "name": "Involuntary spasms, 4 per min",
+  "hours": 10,
+  "clicks": 1022,
+  "long": 654,
+  "spasms": 2257,
+  "perHour": 102.2,
+  "upper95": 107.55885686247495
+ }
+]

@@ -1,0 +1,191 @@
+{
+ "emg": {
+  "source": "https://raw.githubusercontent.com/PIA-Group/BioSPPy/master/examples/emg.txt",
+  "sha256": "e9a278c359b2e636049634e2c3ba25d187db828755cc2eeb62a9e89c40235fb5",
+  "seconds": 100,
+  "snr": 16.645231226906304,
+  "bursts": [
+   {
+    "onset": 12.339,
+    "duration": 0.168,
+    "type": "click"
+   },
+   {
+    "onset": 19.977,
+    "duration": 0.132,
+    "type": "click"
+   },
+   {
+    "onset": 35.624,
+    "duration": 0.455,
+    "type": "click"
+   },
+   {
+    "onset": 36.359,
+    "duration": 4.362,
+    "type": "sustained"
+   },
+   {
+    "onset": 41.035,
+    "duration": 0.679,
+    "type": "click"
+   },
+   {
+    "onset": 46.354,
+    "duration": 0.875,
+    "type": "click"
+   },
+   {
+    "onset": 49.605,
+    "duration": 8.45,
+    "type": "sustained"
+   },
+   {
+    "onset": 66.996,
+    "duration": 0.432,
+    "type": "click"
+   },
+   {
+    "onset": 70.406,
+    "duration": 0.263,
+    "type": "click"
+   },
+   {
+    "onset": 82.419,
+    "duration": 0.618,
+    "type": "click"
+   },
+   {
+    "onset": 84.562,
+    "duration": 0.355,
+    "type": "click"
+   },
+   {
+    "onset": 92.433,
+    "duration": 0.224,
+    "type": "click"
+   },
+   {
+    "onset": 92.937,
+    "duration": 0.446,
+    "type": "click"
+   },
+   {
+    "onset": 93.873,
+    "duration": 0.24,
+    "type": "click"
+   },
+   {
+    "onset": 95.786,
+    "duration": 0.164,
+    "type": "click"
+   },
+   {
+    "onset": 99.387,
+    "duration": 0.109,
+    "type": "too-short"
+   }
+  ]
+ },
+ "eda": {
+  "source": "https://raw.githubusercontent.com/neuropsychology/NeuroKit/master/data/bio_eventrelated_100hz.csv",
+  "sha256": "8b048d02c3580e4e6c2daaa9d44a86e851a6c5a6a978b636cb7a890238ef0dcd",
+  "seconds": 150,
+  "stimuli": [
+   10.24,
+   49.58,
+   92.24,
+   129.84
+  ],
+  "scrs": [
+   {
+    "t": 10.875,
+    "amplitude": 0.2526961664436474
+   },
+   {
+    "t": 14.75,
+    "amplitude": 4.0213677780076535
+   },
+   {
+    "t": 23,
+    "amplitude": 4.34422074915204
+   },
+   {
+    "t": 27.5,
+    "amplitude": 2.6986125174725575
+   },
+   {
+    "t": 29.875,
+    "amplitude": 1.1320246402365672
+   },
+   {
+    "t": 47.125,
+    "amplitude": 3.0703338887992278
+   },
+   {
+    "t": 50.75,
+    "amplitude": 1.1163097996551334
+   },
+   {
+    "t": 53.375,
+    "amplitude": 1.4722893584873675
+   },
+   {
+    "t": 64.125,
+    "amplitude": 0.16435882393360657
+   },
+   {
+    "t": 70.125,
+    "amplitude": 2.9144652753887175
+   },
+   {
+    "t": 73.5,
+    "amplitude": 0.8752952699208743
+   },
+   {
+    "t": 76,
+    "amplitude": 0.9069599510626496
+   },
+   {
+    "t": 122.125,
+    "amplitude": 3.974417096789922
+   },
+   {
+    "t": 132.5,
+    "amplitude": 4.242654172893351
+   },
+   {
+    "t": 135.125,
+    "amplitude": 0.7469696667333305
+   },
+   {
+    "t": 139.375,
+    "amplitude": 0.1008369164220083
+   },
+   {
+    "t": 147,
+    "amplitude": 2.3162226280053244
+   }
+  ],
+  "windowS": [
+   1,
+   5
+  ],
+  "answered": [
+   {
+    "latency": 4.51,
+    "amplitude": 4.0213677780076535
+   },
+   {
+    "latency": 1.1700000000000017,
+    "amplitude": 1.1163097996551334
+   },
+   null,
+   {
+    "latency": 2.6599999999999966,
+    "amplitude": 4.242654172893351
+   }
+  ],
+  "chanceP": 0.208
+ }
+}

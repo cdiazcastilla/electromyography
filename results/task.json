@@ -1,0 +1,35 @@
+[
+ {
+  "name": "Intact pool",
+  "people": 40,
+  "outcomes": {
+   "complete": 40
+  },
+  "medianSeconds": 37.0005
+ },
+ {
+  "name": "30 of 120 units left",
+  "people": 40,
+  "outcomes": {
+   "complete": 40
+  },
+  "medianSeconds": 36.6905
+ },
+ {
+  "name": "No electrodermal response",
+  "people": 40,
+  "outcomes": {
+   "complete": 40
+  },
+  "medianSeconds": 36.8245
+ },
+ {
+  "name": "High arousal",
+  "people": 40,
+  "outcomes": {
+   "complete": 5,
+   "review_result": 35
+  },
+  "medianSeconds": 37.0905
+ }
+]

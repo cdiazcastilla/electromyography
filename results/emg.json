@@ -1,0 +1,182 @@
+[
+ {
+  "name": "Intact pool, 40 % effort",
+  "sensitivity": {
+   "k": 1000,
+   "n": 1000,
+   "p": 1,
+   "ci": [
+    0.9961732414543059,
+    1
+   ]
+  },
+  "refused": 0,
+  "people": 40,
+  "extra": 0,
+  "medianSnr": 135.45950099105676,
+  "onsetMs": {
+   "median": 61,
+   "p95": 87
+  }
+ },
+ {
+  "name": "Intact pool, 10 % effort",
+  "sensitivity": {
+   "k": 1000,
+   "n": 1000,
+   "p": 1,
+   "ci": [
+    0.9961732414543059,
+    1
+   ]
+  },
+  "refused": 0,
+  "people": 40,
+  "extra": 0,
+  "medianSnr": 41.12832213948213,
+  "onsetMs": {
+   "median": 61,
+   "p95": 85
+  }
+ },
+ {
+  "name": "Intact pool, 5 % effort",
+  "sensitivity": {
+   "k": 999,
+   "n": 1000,
+   "p": 0.999,
+   "ci": [
+    0.9943574413400738,
+    0.9998234536313233
+   ]
+  },
+  "refused": 0,
+  "people": 40,
+  "extra": 0,
+  "medianSnr": 22.105834969246118,
+  "onsetMs": {
+   "median": 71,
+   "p95": 115
+  }
+ },
+ {
+  "name": "Intact pool, 3 % effort",
+  "sensitivity": {
+   "k": 833,
+   "n": 950,
+   "p": 0.8768421052631579,
+   "ci": [
+    0.8544146790545111,
+    0.896234177035005
+   ]
+  },
+  "refused": 2,
+  "people": 40,
+  "extra": 8,
+  "medianSnr": 10.573678648484798,
+  "onsetMs": {
+   "median": 100,
+   "p95": 239.19999999999993
+  }
+ },
+ {
+  "name": "30 of 120 units left",
+  "sensitivity": {
+   "k": 1000,
+   "n": 1000,
+   "p": 1,
+   "ci": [
+    0.9961732414543059,
+    1
+   ]
+  },
+  "refused": 0,
+  "people": 40,
+  "extra": 0,
+  "medianSnr": 63.85835958501887,
+  "onsetMs": {
+   "median": 68,
+   "p95": 101
+  }
+ },
+ {
+  "name": "10 of 120 units left",
+  "sensitivity": {
+   "k": 1000,
+   "n": 1000,
+   "p": 1,
+   "ci": [
+    0.9961732414543059,
+    1
+   ]
+  },
+  "refused": 0,
+  "people": 40,
+  "extra": 0,
+  "medianSnr": 31.083390235233004,
+  "onsetMs": {
+   "median": 80,
+   "p95": 124
+  }
+ },
+ {
+  "name": "Strong 60 Hz pickup (30 uV)",
+  "sensitivity": {
+   "k": 1000,
+   "n": 1000,
+   "p": 1,
+   "ci": [
+    0.9961732414543059,
+    1
+   ]
+  },
+  "refused": 0,
+  "people": 40,
+  "extra": 0,
+  "medianSnr": 42.33100160519226,
+  "onsetMs": {
+   "median": 62,
+   "p95": 88
+  }
+ },
+ {
+  "name": "ECG crosstalk (40 uV)",
+  "sensitivity": {
+   "k": 1000,
+   "n": 1000,
+   "p": 1,
+   "ci": [
+    0.9961732414543059,
+    1
+   ]
+  },
+  "refused": 0,
+  "people": 40,
+  "extra": 0,
+  "medianSnr": 33.61904156013628,
+  "onsetMs": {
+   "median": 60,
+   "p95": 86
+  }
+ },
+ {
+  "name": "High electrode noise (8 uV RMS)",
+  "sensitivity": {
+   "k": 818,
+   "n": 825,
+   "p": 0.9915151515151515,
+   "ci": [
+    0.9825902450469115,
+    0.9958839749741563
+   ]
+  },
+  "refused": 7,
+  "people": 40,
+  "extra": 0,
+  "medianSnr": 9.276351796485459,
+  "onsetMs": {
+   "median": 94,
+   "p95": 208.14999999999998
+  }
+ }
+]

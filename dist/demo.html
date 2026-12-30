@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squeeze to pay</title>
+<meta name="claude:search" content="Interactive research demo of an accessible bank screen controlled by gaze and a small muscle contraction. Simulated muscle (EMG) and skin-conductance (EDA) signals stream live beside a mock bank, with playable scenarios such as an ordinary transfer, high stress and a quiet call for help. All signals and money are simulated.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#eef2f2);--soft:light-dark(#566066,#a3b0b3);--rule:light-dark(#d5dbdc,#2b383b);--teal:light-dark(#0b5d63,#0b5d63);--accent:light-dark(#0b5d63,#6cc5cb);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#d9541a,#e76624)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body>*{padding-inline:max(16px,calc(50vw - 620px))}
+header{display:grid;gap:4px 40px;padding-block:24px 16px;align-items:end}
+h1{font:400 clamp(32px,4vw,46px)/1.05 "Libre Caslon Text",Georgia,serif;margin:0}
+header p{margin:0;max-width:68ch;color:var(--soft)}header strong{color:var(--ink);font-weight:600}
+h2{font:400 26px/1.2 "Libre Caslon Text",Georgia,serif;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding-block:4px 20px}
+button,select{font:inherit;color:inherit;min-height:44px;border:1px solid var(--rule);border-radius:6px;background:transparent;padding:8px 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--s2);outline-offset:2px}
+nav button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);padding:0!important;border-block:1px solid var(--rule)}
+#bank{background:var(--teal);color:#fff;padding:24px 28px 24px max(16px,calc(50vw - 620px));display:flex;flex-direction:column;gap:14px;min-height:520px}
+#bank .who{margin:0;color:#c3dfe1}#bank h2{font-size:30px;min-height:72px}
+#options{display:grid;gap:10px;align-content:start;flex:1}
+#options button{background:#fff;color:#14161a;border:3px solid #fff;min-height:58px;font-size:19px;text-align:start;position:relative;overflow:hidden}
+#options button.gaze{border-color:#ffd84a;box-shadow:0 0 0 3px #ffd84a}
+#squeeze{background:transparent;border:2px solid #fff;color:#fff;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none}
+#squeeze.on{background:#ffd84a;border-color:#ffd84a;color:#14161a}
+kbd{font:inherit;font-weight:400;opacity:.8}
+#bank .hint{color:#c3dfe1;margin:0;min-height:48px}
+#slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#slots div{border:2px solid #7fb4b8;border-radius:6px;padding:18px 2px;text-align:center}
+#slots div.want{background:#fff;color:#14161a;border-color:#fff;font-weight:600}
+#slots div.now{outline:4px solid #ffd84a;outline-offset:2px}
+#signals{padding:20px max(16px,calc(50vw - 620px)) 20px 28px;display:grid;gap:18px;align-content:space-between}
+figure{margin:0}figcaption{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;margin-bottom:4px}
+figcaption span{color:var(--soft)}canvas{display:block;width:100%;height:178px}
+.key{margin:4px 0 0;font-size:14px;color:var(--soft)}.key i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin:0 4px 0 10px}.key i:first-child{margin-left:0}
+.raw{color:var(--soft);opacity:.6}.env,.sc{color:var(--s1)}.thr{color:var(--s2);border-top-style:dashed!important}.key .dot{width:9px;height:9px;border:0;border-radius:50%;background:var(--s2)}
+.key span{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
+#record,#lab{padding-block:28px 12px}#record p,.hint{color:var(--soft);max-width:70ch;margin:6px 0 12px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:start;padding:9px 14px 9px 0;border-bottom:1px solid var(--rule)}th{font-weight:500;color:var(--soft)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;align-items:end;margin-top:12px}
+label{display:grid;gap:6px;color:var(--soft)}label select{color:var(--ink);background:var(--bg)}input[type=range]{height:44px;accent-color:var(--accent);width:100%}
+.controls div{display:flex;flex-wrap:wrap;gap:8px}output{color:var(--ink)}
+footer{padding-block:16px 40px;color:var(--soft);font-size:15px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#bank{padding-inline:16px;min-height:0}#signals{padding-inline:16px}#slots div{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Squeeze to pay</h1>
+  <p>Look at a button, then tense a muscle to choose it. Skin conductance watches for unusual stress and can only add caution. <strong>Research prototype with simulated signals and money. Not a medical device.</strong></p>
+</header>
+
+<nav id="scenarios" aria-label="Scenario"></nav>
+
+<main>
+  <section id="bank" aria-labelledby="bank-title">
+    <p class="who">What the customer sees</p>
+    <h2 id="bank-title" aria-live="polite"></h2>
+    <div id="slots" hidden></div>
+    <div id="options"></div>
+    <button id="squeeze" type="button">Hold to squeeze <kbd>Space</kbd></button>
+    <p class="hint" id="hint"></p>
+  </section>
+
+  <section id="signals" aria-label="Signals">
+    <figure>
+      <figcaption><b>Muscle</b> <span id="emg-state"></span></figcaption>
+      <canvas id="emg" role="img" aria-label="Filtered EMG in microvolts over the last 5 seconds, with its envelope and the click threshold"></canvas>
+      <p class="key"><i class="raw"></i>filtered EMG <i class="env"></i>envelope <i class="thr"></i>personal threshold <span id="emg-read"></span></p>
+    </figure>
+    <figure>
+      <figcaption><b>Skin conductance</b> <span id="eda-state"></span></figcaption>
+      <canvas id="eda" role="img" aria-label="Skin conductance in microsiemens over the last 90 seconds, with detected skin conductance responses"></canvas>
+      <p class="key"><i class="sc"></i>conductance <i class="dot"></i>detected response <span id="eda-read"></span></p>
+    </figure>
+  </section>
+</main>
+
+<section id="record">
+  <h2>What only the bank sees</h2>
+  <p>The customer's screen never reveals why a transfer is being reviewed, because someone else may be watching it.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Payee</th><th>Amount</th><th>Skin conductance</th><th>Outcome</th><th>Reason</th></tr></thead>
+    <tbody id="log"></tbody>
+  </table></div>
+</section>
+
+<section id="lab">
+  <h2>Change the conditions</h2>
+  <div class="controls">
+    <label for="arousal">Simulated arousal <output id="arousal-out">0 %</output><input id="arousal" type="range" min="0" max="100" value="0"></label>
+    <label for="skin">Skin sensor<select id="skin"><option value="ok">Working</option><option value="none">Person has no skin response</option><option value="off">Electrode fell off</option></select></label>
+    <label for="muscle">Muscle<select id="muscle"><option value="120">120 motor units (intact)</option><option value="30">30 motor units left</option><option value="10">10 motor units left</option></select></label>
+    <div><button id="spasm" type="button">Trigger a spasm</button><button id="bump" type="button">Bump the electrode</button></div>
+  </div>
+  <p class="hint">A new arousal level skips 90 simulated seconds ahead, because skin conductance needs about a minute to show a change.</p>
+</section>
+<footer>Everything runs in this page. No signal is stored or sent anywhere. High arousal is not proof of coercion: pain, heat or effort raise it too.</footer>
+<script type="module">
+// ---- sim/random.js ----
+/** Seeded generator (mulberry32) so that every simulated result can be reproduced. */
+class Random {
+  constructor(seed = 1) { this.s = seed >>> 0; this.spare = null; }
+  next() {
+    this.s = (this.s + 0x6d2b79f5) >>> 0;
+    let t = this.s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  uniform(a, b) { return a + (b - a) * this.next(); }
+  integer(n) { return Math.floor(this.next() * n); }
+  normal(m = 0, sd = 1) {
+    if (this.spare !== null) { const v = this.spare; this.spare = null; return m + sd * v; }
+    const r = Math.sqrt(-2 * Math.log(1 - this.next())), a = 2 * Math.PI * this.next();
+    this.spare = r * Math.sin(a);
+    return m + sd * r * Math.cos(a);
+  }
+  exponential(mean) { return -mean * Math.log(1 - this.next()); }
+}
+
+// ---- sim/emg.js ----
+
+// Surface-EMG simulator: a motor-unit pool in the spirit of Fuglevand, Winter &
+// Patla (1993). Excitation recruits units in order of size (exponentially
+// distributed thresholds), firing rate rises linearly with excitation, and
+// inter-spike intervals are a Gaussian renewal process. The surface signal is
+// the sum of all motor-unit action potentials (MUAPs).
+//
+// Simplification: instead of a fibre-level volume conductor, each surface MUAP
+// is a first-derivative-of-Gaussian wave whose duration scales inversely with
+// conduction velocity and whose amplitude scales with unit size and depth.
+
+const EMG_FS = 1000; // Hz
+
+class EmgSimulator {
+  /**
+   * @param {object} o
+   * @param {number} o.units            motor units still available (120 = intact pool)
+   * @param {number} o.noiseUv          electrode + amplifier noise, uV RMS
+   * @param {number} o.mainsUv          mains pickup amplitude, uV
+   * @param {number} o.mainsHz          60 Hz in Saudi Arabia, 50 Hz in Europe
+   * @param {number} o.ecgUv            cardiac crosstalk, uV peak
+   */
+  constructor({ seed = 1, units = 120, noiseUv = 2.5, mainsUv = 3, mainsHz = 60, ecgUv = 0, gainUv = 7 } = {}) {
+    this.rng = new Random(seed);
+    Object.assign(this, { noiseUv, mainsUv, mainsHz, ecgUv });
+    this.n = 0;
+    this.velocity = 1;       // conduction velocity relative to rest
+    this.excitation = 0;
+    this.pool = Array.from({ length: units }, (_, i) => {
+      const rank = (i + 1) / units;
+      const size = Math.exp(Math.log(30) * rank);            // 30-fold size range
+      const depth = this.rng.uniform(0.35, 1);                // tissue attenuation
+      return {
+        threshold: 0.6 * Math.exp(Math.log(30) * (rank - 1)), // recruited by 60 % drive
+        peakRate: 35 - 10 * rank,
+        amplitude: gainUv * depth * Math.sqrt(size) * (this.rng.next() < 0.5 ? -1 : 1),
+        sigma: this.rng.uniform(0.9, 1.5),                    // ms
+        next: 0, active: false,
+      };
+    });
+    this.length = 64;
+    this.ring = new Float64Array(this.length);
+    this.artefact = 0;
+    this.nextBeat = 0;
+  }
+
+  #emit(amplitude, sigmaMs) {
+    const s = sigmaMs / this.velocity, c = 4 * s, end = Math.min(this.length - 1, Math.ceil(2 * c));
+    for (let k = 0; k <= end; k++) {
+      const u = (k - c) / s;
+      this.ring[(this.n + k) % this.length] += -amplitude * u * Math.exp(0.5 - 0.5 * u * u);
+    }
+  }
+
+  /** Electrode movement: a sudden offset that decays, mostly below 20 Hz. */
+  bump(uv) { this.artefact += uv; }
+
+  /** Advance one sample (1 ms). `drive` is the excitation, 0..1. Returns uV. */
+  step(drive = 0) {
+    const r = this.rng, t = this.n;
+    // Motoneuron drive cannot jump: 25 ms first-order activation.
+    this.excitation += (Math.max(0, Math.min(1, drive)) - this.excitation) / 25;
+    const e = this.excitation;
+    for (const u of this.pool) {
+      if (e < u.threshold) {           // thresholds ascend: the rest are silent too
+        if (!u.active) break;
+        u.active = false;
+        continue;
+      }
+      const rate = Math.min(u.peakRate, 8 + 45 * (e - u.threshold));
+      const isi = 1000 / rate;
+      if (!u.active) { u.active = true; u.next = t + r.uniform(0, isi); }
+      if (t >= u.next) {
+        this.#emit(u.amplitude, u.sigma);
+        u.next = t + Math.max(5, r.normal(isi, 0.2 * isi));   // ISI CoV = 0.2
+      }
+    }
+    // Slow conduction in sustained work compresses the spectrum (fatigue);
+    // it recovers with a longer time constant at rest.
+    this.velocity += e > 0.05 ? -(this.velocity - 0.6) * e * 2.5e-5 : (1 - this.velocity) * 1.5e-5;
+    if (this.ecgUv && t >= this.nextBeat) {
+      this.#emit(this.ecgUv, 7);
+      this.nextBeat = t + Math.max(400, r.normal(830, 40));
+    }
+    const i = t % this.length, muaps = this.ring[i];
+    this.ring[i] = 0;
+    this.artefact *= Math.exp(-1 / 80);
+    this.n++;
+    return muaps + r.normal(0, this.noiseUv) + this.artefact +
+      this.mainsUv * Math.sin((2 * Math.PI * this.mainsHz * t) / EMG_FS);
+  }
+}
+
+// ---- sim/eda.js ----
+
+// Skin-conductance simulator, exosomatic DC convention, in microsiemens.
+// Sudomotor nerve bursts arrive as a Poisson process; each one produces a skin
+// conductance response (SCR) shaped by a biexponential (Bateman) function, the
+// response model used by Benedek & Kaernbach (2010) and Greco et al. (2016).
+// The burst rate and size depend on a simulated arousal level (0..1).
+
+const EDA_FS = 8; // Hz: SCRs unfold over seconds, so 8 Hz is ample
+const TAU = { rise: 0.75, decay: 2.0 }; // s
+
+/** Peak of exp(-t/decay) - exp(-t/rise), used to express amplitude in uS. */
+const BATEMAN_PEAK = (() => {
+  const { rise: a, decay: b } = TAU, t = (Math.log(b / a) * a * b) / (b - a);
+  return Math.exp(-t / b) - Math.exp(-t / a);
+})();
+
+class EdaSimulator {
+  /** @param {boolean} o.responsive false models absent sudomotor output, e.g. complete high SCI */
+  constructor({ seed = 1, level = 6, noise = 0.008, responsive = true, restRate = 3, stressRate = 14 } = {}) {
+    this.rng = new Random(seed);
+    Object.assign(this, { base: responsive ? level : level * 0.25, noise, responsive, restRate, stressRate });
+    this.level = this.base;
+    this.fast = 0; this.slow = 0;
+    this.attached = true;
+    this.artefact = 0;
+    this.bursts = [];        // ground truth: { t, amplitude }
+    this.n = 0;
+  }
+  bump(us) { this.artefact += us; }
+  evoke(amplitude) {
+    if (!this.responsive) return;
+    this.fast += amplitude / BATEMAN_PEAK;
+    this.slow += amplitude / BATEMAN_PEAK;
+    this.bursts.push({ t: this.n / EDA_FS, amplitude });
+  }
+  /** Advance one sample; `arousal` in 0..1. Returns uS. */
+  step(arousal = 0) {
+    const r = this.rng, dt = 1 / EDA_FS;
+    const rate = this.restRate + (this.stressRate - this.restRate) * arousal; // per minute
+    if (this.responsive && r.next() < (rate / 60) * dt) {
+      this.evoke(Math.max(0.05, Math.exp(r.normal(Math.log(0.18 + 0.3 * arousal), 0.5))));
+    }
+    const target = this.base * (this.responsive ? 1 + 0.35 * arousal : 1);
+    this.level += ((target - this.level) * dt) / 30 + r.normal(0, 0.002);
+    this.fast *= Math.exp(-dt / TAU.rise);
+    this.slow *= Math.exp(-dt / TAU.decay);
+    this.artefact *= Math.exp(-dt / 0.4);
+    this.n++;
+    if (!this.attached) return Math.max(0, r.normal(0.005, 0.003));
+    return Math.max(0, this.level + this.slow - this.fast + this.artefact + r.normal(0, this.noise));
+  }
+}
+
+// ---- dsp/filters.js ----
+// Causal IIR filters. Everything here runs sample by sample so that the code
+// validated offline is exactly the code that runs live in the demo.
+//
+// Butterworth sections come from the bilinear transform with frequency
+// pre-warping. test/fixtures/scipy.json holds the same designs computed by
+// SciPy; the test suite requires both to agree to 1e-9.
+
+/** One second-order section, transposed direct form II. */
+class Biquad {
+  constructor([b0, b1, b2, a1, a2]) {
+    Object.assign(this, { b0, b1, b2, a1, a2, z1: 0, z2: 0 });
+  }
+  step(x) {
+    const y = this.b0 * x + this.z1;
+    this.z1 = this.b1 * x - this.a1 * y + this.z2;
+    this.z2 = this.b2 * x - this.a2 * y;
+    return y;
+  }
+  /** Load the steady state for a constant input, to avoid a start-up step. */
+  settle(x) {
+    const y = (x * (this.b0 + this.b1 + this.b2)) / (1 + this.a1 + this.a2);
+    this.z2 = this.b2 * x - this.a2 * y;
+    this.z1 = this.b1 * x - this.a1 * y + this.z2;
+    return y;
+  }
+}
+
+const checkFrequency = (fc, fs) => {
+  if (!(fc > 0 && fc < fs / 2)) throw new RangeError(`cut-off ${fc} Hz must lie in (0, ${fs / 2}) Hz`);
+};
+
+function lowpass(fc, fs, q = Math.SQRT1_2) {
+  checkFrequency(fc, fs);
+  const k = Math.tan((Math.PI * fc) / fs), n = 1 / (1 + k / q + k * k);
+  return [k * k * n, 2 * k * k * n, k * k * n, 2 * (k * k - 1) * n, (1 - k / q + k * k) * n];
+}
+
+function highpass(fc, fs, q = Math.SQRT1_2) {
+  checkFrequency(fc, fs);
+  const k = Math.tan((Math.PI * fc) / fs), n = 1 / (1 + k / q + k * k);
+  return [n, -2 * n, n, 2 * (k * k - 1) * n, (1 - k / q + k * k) * n];
+}
+
+function notch(f0, fs, q = 30) {
+  checkFrequency(f0, fs);
+  // Same parametrisation as scipy.signal.iirnotch (-3 dB bandwidth = f0 / q).
+  const w0 = (2 * Math.PI * f0) / fs, g = 1 / (1 + Math.tan(w0 / q / 2));
+  return [g, -2 * g * Math.cos(w0), g, -2 * g * Math.cos(w0), 2 * g - 1];
+}
+
+class Cascade {
+  constructor(sections) {
+    this.sections = sections.map((s) => new Biquad(s));
+    this.started = false;
+  }
+  step(x) {
+    if (!this.started) {
+      this.started = true;
+      let v = x;
+      for (const s of this.sections) v = s.settle(v);
+      return v;
+    }
+    let y = x;
+    for (const s of this.sections) y = s.step(y);
+    return y;
+  }
+}
+
+/** |H(f)| of a cascade of sections. */
+function magnitude(sections, f, fs) {
+  const w = (2 * Math.PI * f) / fs;
+  let m = 1;
+  for (const [b0, b1, b2, a1, a2] of sections) {
+    const re = (c0, c1, c2) => c0 + c1 * Math.cos(w) + c2 * Math.cos(2 * w);
+    const im = (c1, c2) => -c1 * Math.sin(w) - c2 * Math.sin(2 * w);
+    m *= Math.hypot(re(b0, b1, b2), im(b1, b2)) / Math.hypot(re(1, a1, a2), im(a1, a2));
+  }
+  return m;
+}
+
+// ---- dsp/stats.js ----
+const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+const sd = (a) => {
+  const m = mean(a);
+  return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / Math.max(1, a.length - 1));
+};
+const quantile = (a, q) => {
+  const s = Float64Array.from(a).sort();
+  const p = (s.length - 1) * q, i = Math.floor(p);
+  return i + 1 < s.length ? s[i] + (p - i) * (s[i + 1] - s[i]) : s[i];
+};
+const median = (a) => quantile(a, 0.5);
+/** Median absolute deviation scaled to estimate a Gaussian SD. */
+const robustSd = (a) => {
+  const m = median(a);
+  return 1.4826 * median(Array.from(a, (v) => Math.abs(v - m)));
+};
+/** Wilson score interval for a proportion (95 %). */
+function wilson(k, n, z = 1.959964) {
+  if (!n) return [0, 1];
+  const p = k / n, d = 1 + (z * z) / n, c = p + (z * z) / (2 * n);
+  const h = z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n));
+  return [Math.max(0, (c - h) / d), Math.min(1, (c + h) / d)];
+}
+/** Upper 95 % bound of a Poisson rate; the "rule of three" when k = 0. */
+function poissonUpper(k, exposure) {
+  if (k > 200) return (k + 1.645 * Math.sqrt(k) + 1) / exposure; // normal approximation
+  // One-sided exact bound: solve P(X <= k | lambda) = 0.05 by bisection.
+  let lo = 0, hi = 20 + 3 * k;
+  for (let i = 0; i < 80; i++) {
+    const l = (lo + hi) / 2;
+    let term = Math.exp(-l), cdf = term;
+    for (let j = 1; j <= k; j++) { term *= l / j; cdf += term; }
+    if (cdf > 0.05) lo = l; else hi = l;
+  }
+  return hi / exposure;
+}
+
+// ---- emg/detector.js ----
+
+// Voluntary-contraction detector.
+//
+//   raw -> high-pass 20 Hz (12 dB/oct, De Luca et al. 2010) -> mains notch(es)
+//       -> low-pass 450 Hz -> Teager-Kaiser energy (Li 2007, Solnik 2010)
+//       -> low-pass envelope -> personal double threshold with minimum
+//       duration (the Hodges & Bui 1996 family of methods)
+//
+// A click is emitted on RELEASE, because only then is the duration known. That
+// is what separates a deliberate short squeeze from a spasm or raised tone.
+
+const EMG_DEFAULTS = {
+  fs: 1000,
+  mainsHz: 60,
+  envelopeHz: 5,
+  kSd: 4,              // on-threshold: at least rest + kSd * SD ...
+  minSnr: 8,           // calibration below this is refused: move the electrode or change muscle
+  effortFraction: 0.3, // ... and at least this fraction of the person's own effort
+  offFraction: 0.5,    // hysteresis: off-threshold as a fraction of the on-threshold
+  onMs: 80,            // must stay above threshold this long to count as an onset
+  offMs: 60,           // must stay below this long to count as a release
+  clickMs: [120, 1000],
+  longMs: [1300, 3000],
+  refractoryMs: 300,
+  warmupMs: 1500,      // ignore start-up: a sharp notch rings when mains hum appears
+  artefactRatio: 3,    // sub-10 Hz activity larger than this x EMG = movement artefact
+};
+
+class EmgConditioner {
+  constructor(options = {}) {
+    const o = (this.o = { ...EMG_DEFAULTS, ...options });
+    const band = [highpass(20, o.fs)];
+    for (let f = o.mainsHz; f < 200; f += o.mainsHz * 2) band.push(notch(f, o.fs, 30)); // odd harmonics
+    band.push(lowpass(450, o.fs));
+    this.band = new Cascade(band);
+    this.low = new Cascade([highpass(1, o.fs), lowpass(10, o.fs)]);
+    this.envelope = new Cascade([lowpass(o.envelopeHz, o.fs)]);
+    this.x1 = 0; this.x2 = 0;
+  }
+  step(raw) {
+    const x = this.band.step(raw);
+    const energy = this.x1 * this.x1 - this.x2 * x; // Teager-Kaiser, one sample late
+    this.x2 = this.x1; this.x1 = x;
+    const e = this.envelope.step(energy);
+    return { filtered: x, envelope: Math.sqrt(Math.max(0, e)), low: this.low.step(raw) };
+  }
+}
+
+/** Turn a rest recording and a few practice squeezes into personal thresholds. */
+function calibrateEmg(restEnvelope, effortEnvelope, options = {}) {
+  const o = { ...EMG_DEFAULTS, ...options };
+  const rest = median(restEnvelope), spread = Math.max(1e-6, robustSd(restEnvelope));
+  const effort = quantile(effortEnvelope, 0.9);
+  const snr = (effort - rest) / spread;
+  const on = rest + Math.max(o.kSd * spread, o.effortFraction * (effort - rest));
+  // Refuse rather than guess when the practice effort is not clearly above rest.
+  const usable = effort > on && snr >= o.minSnr;
+  return { rest, spread, effort, snr, on, off: rest + o.offFraction * (on - rest), usable };
+}
+
+class EmgClickDetector {
+  constructor(calibration, options = {}) {
+    if (!calibration.usable) throw new Error('EMG calibration not usable: effort is not separable from rest');
+    this.o = { ...EMG_DEFAULTS, ...options };
+    this.c = calibration;
+    this.conditioner = new EmgConditioner(this.o);
+    this.k = 0;
+    this.above = 0; this.below = 0;
+    this.burst = null;
+    this.quietUntil = this.o.warmupMs;
+    this.hf = calibration.rest;   // slow average of envelope, for lead-off detection
+    this.clipped = 0;
+    this.lowPeak = 0;             // recent sub-10 Hz peak, forgotten over 200 ms
+  }
+
+  get active() { return this.burst !== null; }
+
+  /** 'ok' | 'lead-off' | 'saturated' */
+  get quality() {
+    if (this.clipped > 50) return 'saturated';
+    return this.hf < 0.25 * this.c.rest ? 'lead-off' : 'ok';
+  }
+
+  /**
+   * Push one raw sample (uV). Returns null or one event:
+   *   { type: 'onset',  t }                 as soon as the contraction is confirmed
+   *   { type: 'click' | 'long' | 'rejected', onset, duration, reason?, samples }
+   * Times are ms since the first sample; `onset` is back-dated to the crossing.
+   */
+  step(raw, limitUv = Infinity) {
+    const { o, c } = this, t = (this.k++ * 1000) / o.fs;
+    const s = (this.last = this.conditioner.step(raw));
+    this.hf += (s.envelope - this.hf) / (0.5 * o.fs);
+    this.clipped = Math.abs(raw) >= limitUv ? this.clipped + 1 : Math.max(0, this.clipped - 1);
+
+    if (s.envelope > c.on) this.above++; else if (!this.burst) this.above = 0;
+    this.below = s.envelope < c.off ? this.below + 1 : 0;
+    const ms = 1000 / o.fs;
+    // Held from BEFORE the onset is confirmed: a bump peaks in its first instants.
+    this.lowPeak = Math.max(Math.abs(s.low), this.lowPeak * Math.exp(-ms / 200));
+
+    if (!this.burst) {
+      if (this.above * ms < o.onMs || t < this.quietUntil) return null;
+      this.burst = { onset: t - o.onMs, low: this.lowPeak, peak: s.envelope, samples: [] };
+      return { type: 'onset', t: this.burst.onset };
+    }
+    const b = this.burst;
+    b.low = Math.max(b.low, this.lowPeak);
+    b.peak = Math.max(b.peak, s.envelope);
+    if (b.samples.length < 4096) b.samples.push(s.filtered);
+    if (this.below * ms < o.offMs) return null;
+
+    const duration = t - o.offMs - b.onset;
+    this.burst = null; this.above = 0;
+    this.quietUntil = t + o.refractoryMs;
+    const event = { onset: b.onset, duration, samples: b.samples };
+    const within = ([lo, hi]) => duration >= lo && duration <= hi;
+    if (this.quality !== 'ok') return { ...event, type: 'rejected', reason: this.quality };
+    if (b.low > o.artefactRatio * b.peak) return { ...event, type: 'rejected', reason: 'movement' };
+    if (within(o.clickMs)) return { ...event, type: 'click' };
+    if (within(o.longMs)) return { ...event, type: 'long' };
+    return { ...event, type: 'rejected', reason: duration < o.clickMs[0] ? 'too-short' : duration > o.longMs[1] ? 'sustained' : 'ambiguous' };
+  }
+}
+
+// ---- eda/processor.js ----
+
+// Electrodermal safety layer. EDA is slow and involuntary, so nothing in this
+// file can select, confirm or authorise anything. It only reports a state.
+//
+// 1. Quality: valid range and maximum slope (rules of Kleckner et al. 2018).
+// 2. Deconvolution: the biexponential SCR shape has an exact three-tap causal
+//    inverse, which turns skin conductance into a sudomotor "driver" signal
+//    (the idea of Benedek & Kaernbach 2010, here in causal real-time form).
+// 3. SCRs: compact driver bursts whose area is the response amplitude in uS.
+// 4. Arousal: is the SCR rate of the last minute surprising GIVEN THIS PERSON'S
+//    OWN baseline? Answered with an exact Gamma-Poisson predictive probability.
+
+const EDA_DEFAULTS = {
+  fs: 8,
+  rise: 0.75, decay: 2.0,          // s, SCR time constants
+  range: [0.05, 60],               // uS
+  maxSlope: 10,                    // uS/s
+  settleS: 5,                      // discard this long after invalid data
+  smoothHz: 0.5,
+  maxNoise: 0.02,                  // uS RMS; above this, noise could imitate SCRs
+  minScr: 0.05,                    // uS, conventional minimum amplitude
+  driverThreshold: 0.015,          // uS per sample, start/end of a burst
+  tonicWindowS: 20,
+  windowS: 60,                     // arousal window
+  minBaselineS: 120,
+  minBaselineScrs: 2,              // fewer than this: EDA is not informative for this person
+  alpha: 0.01,                     // predictive probability that counts as "elevated"
+};
+
+/** P(X >= k) for a rate learned from K events in T0, observed over T (Jeffreys prior). */
+function predictiveTail(k, T, K, T0) {
+  const r = K + 0.5, q = T / (T0 + T);
+  let term = Math.pow(1 - q, r), below = 0;
+  for (let j = 0; j < k; j++) { below += term; term *= ((r + j) / (j + 1)) * q; }
+  return Math.max(0, 1 - below);
+}
+
+class EdaProcessor {
+  constructor(options = {}) {
+    const o = (this.o = { ...EDA_DEFAULTS, ...options });
+    const dt = 1 / o.fs;
+    this.a = Math.exp(-dt / o.decay); this.b = Math.exp(-dt / o.rise);
+    const peakT = (Math.log(o.decay / o.rise) * o.rise * o.decay) / (o.decay - o.rise);
+    this.unitPeak = Math.exp(-peakT / o.decay) - Math.exp(-peakT / o.rise);
+    this.n = 0;
+    this.scrs = [];             // { t, amplitude }
+    this.validS = [];           // rolling validity flags, for exposure time
+    this.baseline = null;
+    this.badUntil = -1;
+    this.wasBad = true;
+    this.previous = null;
+    this.x1 = this.x2 = null;
+    this.curvature = [];        // |second differences|, for the noise estimate
+  }
+
+  #reset(x) {
+    const { o } = this;
+    // 4th-order Butterworth. Deconvolution differentiates twice, so sensor noise
+    // must be removed first or it turns into false SCRs.
+    this.smooth = new Cascade([lowpass(o.smoothHz, o.fs, 0.541196), lowpass(o.smoothHz, o.fs, 1.306563)]);
+    this.y1 = this.y2 = this.smooth.step(x);
+    this.history = [];
+    this.burst = null;
+  }
+
+  /** Push one sample (uS). Returns the derived signals for plotting. */
+  step(x) {
+    const { o } = this, t = this.n++ / o.fs;
+    const slope = this.previous === null ? 0 : (x - this.previous) * o.fs;
+    this.previous = x;
+    // White noise of SD s gives second differences of SD s * sqrt(6); the median
+    // ignores the few samples where a real SCR bends the curve.
+    if (this.x2 !== null) this.curvature.push(Math.abs(x - 2 * this.x1 + this.x2));
+    if (this.curvature.length > 20 * o.fs) this.curvature.shift();
+    this.x2 = this.x1; this.x1 = x;
+    const broken = !(x >= o.range[0] && x <= o.range[1]) || Math.abs(slope) > o.maxSlope;
+    if (broken) {
+      this.badUntil = t + o.settleS;
+      // An SCR measured across an artefact is not trustworthy either.
+      while (this.scrs.length && this.scrs.at(-1).t > t - o.settleS) this.scrs.pop();
+    }
+    const valid = t > this.badUntil || this.badUntil < 0;
+    this.validS.push(valid ? 1 : 0);
+    if (this.validS.length > o.windowS * o.fs) this.validS.shift();
+    this.t = t; this.valid = valid;
+    if (!valid) { this.wasBad = true; return { t, valid, tonic: NaN, driver: NaN }; }
+    if (this.wasBad) { this.#reset(x); this.wasBad = false; }
+
+    const y = this.smooth.step(x), { a, b } = this;
+    const d = (y - (a + b) * this.y1 + a * b * this.y2) / (a - b);
+    this.y2 = this.y1; this.y1 = y;
+    this.history.push(d);
+    if (this.history.length > o.tonicWindowS * o.fs) this.history.shift();
+    const floor = quantile(this.history, 0.2);
+    const phasic = d - floor;
+
+    if (phasic > o.driverThreshold) {
+      this.burst ??= { start: t, area: 0, peak: 0, t };
+      this.burst.area += phasic;
+      if (phasic > this.burst.peak) { this.burst.peak = phasic; this.burst.t = t; }
+    } else if (this.burst) {
+      const amplitude = this.burst.area * this.unitPeak;
+      if (amplitude >= o.minScr && this.history.length > 3 * o.fs) this.scrs.push({ t: this.burst.t, amplitude });
+      this.burst = null;
+    }
+    return { t, valid, driver: phasic, tonic: (floor * (a - b)) / ((1 - a) * (1 - b)) };
+  }
+
+  /** Sensor noise over the last 20 s, uS RMS. */
+  get noise() { return this.curvature.length ? median(this.curvature) / (0.6745 * Math.sqrt(6)) : 0; }
+
+  /** Freeze the recording so far as this person's resting reference. */
+  setBaseline() {
+    const seconds = this.t;
+    const count = this.scrs.length;
+    this.baseline = { seconds, count, informative:
+      seconds >= this.o.minBaselineS && count >= this.o.minBaselineScrs && this.noise <= this.o.maxNoise };
+    return this.baseline;
+  }
+
+  /**
+   * state: 'unavailable' this person's EDA carries no usable information
+   *        'invalid'     sensor problem or not enough clean data right now
+   *        'typical'     compatible with the person's own baseline
+   *        'elevated'    SCR rate surprisingly high for this person
+   * 'unavailable' and 'invalid' must never be read as calm.
+   */
+  assess() {
+    const { o, baseline } = this;
+    if (!baseline || !baseline.informative) return { state: 'unavailable', index: null };
+    const exposure = this.validS.reduce((s, v) => s + v, 0) / o.fs;
+    if (!this.valid || exposure < o.windowS / 2 || this.noise > o.maxNoise) return { state: 'invalid', index: null };
+    const count = this.scrs.filter((s) => s.t > this.t - o.windowS).length;
+    const p = predictiveTail(count, exposure, baseline.count, baseline.seconds);
+    return {
+      state: p < o.alpha ? 'elevated' : 'typical',
+      p, count, exposure,
+      ratePerMin: (60 * count) / exposure,
+      baselinePerMin: (60 * baseline.count) / baseline.seconds,
+      index: Math.min(100, Math.round((-Math.log10(Math.max(p, 1e-9)) / 3) * 100)), // 67 = threshold
+    };
+  }
+}
+
+// ---- src/calibration.js ----
+
+/** Scripted calibration on simulated signals: 5 s rest, then three 0.8 s squeezes. */
+function calibrateEmgFromSimulator(sim, effort = 0.4, options = {}) {
+  const c = new EmgConditioner(options), rest = [], active = [];
+  for (let i = 0; i < 6000; i++) { const e = c.step(sim.step(0)).envelope; if (i >= 1000) rest.push(e); }
+  for (let rep = 0; rep < 3; rep++) {
+    for (let i = 0; i < 800; i++) { const e = c.step(sim.step(effort)).envelope; if (i >= 200) active.push(e); }
+    for (let i = 0; i < 800; i++) c.step(sim.step(0));
+  }
+  return calibrateEmg(rest, active, options);
+}
+
+/** Resting EDA reference, `seconds` long. */
+function calibrateEdaFromSimulator(sim, seconds = 180, options = {}) {
+  const p = new EdaProcessor(options);
+  for (let i = 0; i < seconds * EDA_FS; i++) p.step(sim.step(0));
+  p.setBaseline();
+  return p;
+}
+
+// ---- security/gaze.js ----
+// Gaze proposes, muscle disposes. A squeeze only counts for the target that was
+// already being looked at BEFORE the muscle fired; this removes the "Midas
+// touch" (everything you look at gets chosen) and ties the click to one item.
+
+class GazeBinder {
+  constructor({ settleMs = 300, staleMs = 400 } = {}) {
+    Object.assign(this, { settleMs, staleMs });
+    this.spans = [];            // { id, from, to }
+  }
+  /** Report the target under the gaze at time t (null = none). */
+  look(id, t) {
+    const last = this.spans.at(-1);
+    if (last && last.id === id && t - last.to <= this.staleMs) last.to = t;
+    else this.spans.push({ id, from: t, to: t });
+    if (this.spans.length > 200) this.spans.shift();
+  }
+  clear() { this.spans = []; }
+  /** Target fixated for at least settleMs up to the instant of onset, or null. */
+  targetAt(onset) {
+    for (let i = this.spans.length - 1; i >= 0; i--) {
+      const s = this.spans[i];
+      if (s.from > onset) continue;
+      const alive = onset <= s.to + this.staleMs && onset - s.from >= this.settleMs;
+      return alive ? s.id : null;
+    }
+    return null;
+  }
+}
+
+/**
+ * Adapter for DeeprVoice, which broadcasts gaze with window.postMessage as
+ *   { deeprControl: 'mirada', tipo: 'punto', x, y, errorPx, ... }
+ * in SCREEN pixels. `hit(x, y, errorPx)` maps a viewport point to a target id.
+ * Only same-window, same-origin messages with finite numbers are accepted.
+ */
+function listenToDeeprVoice(win, hit, onLook) {
+  const handler = (e) => {
+    const d = e.data;
+    if (e.source !== win || e.origin !== win.location.origin) return;
+    if (!d || d.deeprControl !== 'mirada' || d.tipo !== 'punto') return;
+    if (!Number.isFinite(d.x) || !Number.isFinite(d.y)) return;
+    // Same conversion as DeeprVoice's own extension/cursor.js, zoom included.
+    const border = Math.max(0, (win.outerWidth - win.innerWidth) / 2), ratio = win.outerWidth / win.innerWidth;
+    const zoom = Math.abs(ratio - 1) > 0.05 && border > 20 ? ratio : 1, side = zoom === 1 ? border : 0;
+    const x = (d.x - win.screenX - side) / zoom;
+    const y = (d.y - win.screenY - Math.max(0, win.outerHeight - win.innerHeight * zoom - side)) / zoom;
+    onLook(hit(x, y, Number.isFinite(d.errorPx) ? d.errorPx : 0), x, y);
+  };
+  win.addEventListener('message', handler);
+  return () => win.removeEventListener('message', handler);
+}
+
+// ---- security/guard.js ----
+// Fuses the evidence into one decision about a transfer. Two rules shape it:
+//
+//  1. EDA can only add friction, never remove it and never authorise.
+//  2. Missing EDA is not calm EDA, and it must not lock a person out either:
+//     absent electrodermal responses are expected in part of the intended users
+//     (complete spinal cord injury above T6, some people with ALS).
+//
+// Stress is not coercion. EDA rises with pain, heat, effort or excitement, so
+// an elevated reading starts a neutral review; it is never an accusation.
+
+const POLICY = {
+  capWithoutEda: 50000, // halalas: above this, missing EDA needs a second person
+};
+
+/** @returns {{ outcome: 'complete' | 'review', reasons: string[] }} */
+function decide({ amount, eda, livenessPassed, covertSignal, emgQuality }, policy = POLICY) {
+  const reasons = [];
+  if (!livenessPassed) reasons.push('presence-not-confirmed');
+  if (covertSignal) reasons.push('covert-help-signal');
+  if (emgQuality !== 'ok') reasons.push('emg-quality');
+  if (eda === 'elevated') reasons.push('arousal-above-personal-baseline');
+  else if (eda !== 'typical' && amount > policy.capWithoutEda) reasons.push('eda-missing-large-amount');
+  return { outcome: reasons.length ? 'review' : 'complete', reasons };
+}
+
+// ---- security/liveness.js ----
+// Presence check by challenge and response. The screen shows a random sequence
+// of "squeeze" and "rest" slots; the EMG must follow it. A recording replayed
+// into the sensor input cannot know the sequence.
+//
+// With 5 slots and 2 squeezes there are 10 sequences, so a blind attempt passes
+// 1 time in 10. This proves presence and cooperation, not identity.
+
+class LivenessChallenge {
+  /** @param random function returning [0, 1); use a cryptographic source in production */
+  constructor({ slots = 5, squeezes = 2, slotMs = 2000, graceMs = 200, random = Math.random } = {}) {
+    Object.assign(this, { slotMs, graceMs });
+    this.sequence = Array.from({ length: slots }, (_, i) => i < squeezes);
+    for (let i = slots - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [this.sequence[i], this.sequence[j]] = [this.sequence[j], this.sequence[i]];
+    }
+    this.hits = new Array(slots).fill(0);
+    this.start = null;
+  }
+  begin(t) { this.start = t; }
+  slotAt(t) { return this.start === null ? -1 : Math.floor((t - this.start) / this.slotMs); }
+  /** Report a contraction onset. The grace period absorbs human reaction time. */
+  onset(t) {
+    const i = this.slotAt(t - this.graceMs);
+    if (i >= 0 && i < this.hits.length) this.hits[i]++;
+  }
+  finished(t) { return this.start !== null && t - this.start >= this.hits.length * this.slotMs + this.graceMs; }
+  get passed() { return this.sequence.every((want, i) => want === this.hits[i] > 0); }
+}
+
+// ---- bank/session.js ----
+
+// Simulated bank. No network, no real accounts. Money is integer halalas.
+//
+// home -> balance
+// home -> payee -> amount -> review (1st confirmation) -> presence check
+//      -> final (2nd confirmation, buttons swapped, short guard time) -> result
+
+const formatSar = (h) =>
+  `SAR ${(h / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+const REVIEW_MESSAGE = 'Your transfer was received and will be processed after a routine check.';
+
+const PAYEES = [
+  { id: 'family', label: 'Family' },
+  { id: 'rent', label: 'Rent' },
+  { id: 'electricity', label: 'Electricity' },
+];
+const AMOUNTS = [10000, 25000, 50000, 100000];
+
+class BankSession {
+  constructor({ balance = 1248050, timeoutMs = 120000, guardMs = 1500, random = Math.random, policy } = {}) {
+    Object.assign(this, { balance, timeoutMs, guardMs, random, policy });
+    this.log = [];              // bank-side record, never shown to the customer
+    this.go('home', 0);
+  }
+
+  go(screen, t) {
+    this.screen = screen;
+    this.since = t;
+    if (screen === 'home') { this.order = {}; this.attempts = 0; this.challenge = null; }
+    if (screen === 'presence') {
+      this.attempts++;
+      this.challenge = new LivenessChallenge({ random: this.random });
+      this.challenge.begin(t + 1500);     // time to read the instructions
+    }
+  }
+
+  get options() {
+    const back = { id: 'cancel', label: 'Cancel' };
+    const { order } = this;
+    switch (this.screen) {
+      case 'home': return [{ id: 'balance', label: 'Check balance' }, { id: 'transfer', label: 'Transfer money' }];
+      case 'balance': return [{ id: 'home', label: 'Back' }];
+      case 'payee': return [...PAYEES, back];
+      case 'amount': return [...AMOUNTS.map((a) => ({ id: `sar-${a}`, label: formatSar(a) })), back];
+      case 'review': return [{ id: 'confirm', label: 'Continue' }, back];
+      // Swapped on purpose: repeating the previous action lands on Cancel.
+      case 'final': return [back, { id: 'send', label: `Send ${formatSar(order.amount)}` }];
+      case 'presence': return [];
+      default: return [{ id: 'home', label: 'Done' }];
+    }
+  }
+
+  get title() {
+    const { order } = this;
+    return {
+      home: 'What would you like to do?',
+      balance: `Balance: ${formatSar(this.balance)}`,
+      payee: 'Who do you want to pay?',
+      amount: `How much to ${order.payee?.label}?`,
+      review: `Send ${formatSar(order.amount ?? 0)} to ${order.payee?.label}?`,
+      presence: 'Follow the rhythm: squeeze when shown, rest otherwise',
+      final: `Final confirmation: ${formatSar(order.amount ?? 0)} to ${order.payee?.label}`,
+      complete: `Sent. New balance: ${formatSar(this.balance)}`,
+      review_result: REVIEW_MESSAGE,
+      stopped: 'Nothing was sent. You can try again when you are ready.',
+    }[this.screen];
+  }
+
+  /**
+   * Apply a gaze-bound squeeze. `kind` is 'click' or 'long'. Returns true if used.
+   * On the final screen a LONG squeeze on "Send" is a covert call for help: the
+   * customer sees the ordinary review message, the bank sees the flag.
+   */
+  select(id, t, { kind = 'click', eda = 'invalid', emgQuality = 'ok' } = {}) {
+    if (!this.options.some((o) => o.id === id)) return false;
+    if (kind === 'long' && !(this.screen === 'final' && id === 'send')) return false;
+    if (id === 'cancel') { this.go('home', t); return true; }
+    switch (this.screen) {
+      case 'home': this.go(id === 'balance' ? 'balance' : 'payee', t); return true;
+      case 'payee': this.order.payee = PAYEES.find((p) => p.id === id); this.go('amount', t); return true;
+      case 'amount': this.order.amount = Number(id.slice(4)); this.go('review', t); return true;
+      case 'review': this.go('presence', t); return true;
+      case 'final': {
+        if (t - this.since < this.guardMs) return false;
+        const { amount, payee } = this.order;
+        if (amount > this.balance) { this.go('stopped', t); return true; }
+        const decision = decide({ amount, eda, emgQuality, covertSignal: kind === 'long', livenessPassed: this.challenge?.passed === true }, this.policy);
+        this.log.push({ t, payee: payee.id, amount, eda, ...decision });
+        if (decision.outcome === 'complete') this.balance -= amount;
+        this.go(decision.outcome === 'complete' ? 'complete' : 'review_result', t);
+        return true;
+      }
+      default: this.go('home', t); return true;
+    }
+  }
+
+  onset(t) { if (this.screen === 'presence') this.challenge.onset(t); }
+
+  tick(t) {
+    if (this.screen === 'presence' && this.challenge.finished(t)) {
+      if (this.challenge.passed) this.go('final', t);
+      else this.go(this.attempts < 2 ? 'presence' : 'stopped', t);
+    } else if (this.screen !== 'home' && t - this.since > this.timeoutMs) this.go('home', t);
+  }
+}
+
+// ---- dsp/spectrum.js ----
+/** In-place radix-2 FFT. */
+function fft(re, im) {
+  const n = re.length;
+  if (n & (n - 1)) throw new RangeError('FFT length must be a power of two');
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const a = (-2 * Math.PI) / len, half = len >> 1;
+    for (let k = 0; k < half; k++) {
+      const c = Math.cos(a * k), s = Math.sin(a * k);
+      for (let i = k; i < n; i += len) {
+        const j = i + half, tr = re[j] * c - im[j] * s, ti = re[j] * s + im[j] * c;
+        re[j] = re[i] - tr; im[j] = im[i] - ti; re[i] += tr; im[i] += ti;
+      }
+    }
+  }
+}
+
+/** Hann-windowed power spectrum of one segment, zero-padded to a power of 2. */
+function powerSpectrum(x, fs) {
+  let n = 1;
+  while (n < x.length) n <<= 1;
+  const re = new Float64Array(n), im = new Float64Array(n);
+  const m = x.reduce((s, v) => s + v, 0) / x.length;
+  for (let i = 0; i < x.length; i++) re[i] = (x[i] - m) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / x.length));
+  fft(re, im);
+  return { power: Float64Array.from({ length: n / 2 }, (_, k) => re[k] ** 2 + im[k] ** 2), df: fs / n };
+}
+
+/** Frequency that splits the spectral power in [lo, hi] into equal halves. */
+function medianFrequency({ power, df }, lo = 20, hi = 450) {
+  const a = Math.ceil(lo / df), b = Math.min(power.length - 1, Math.floor(hi / df));
+  let total = 0;
+  for (let k = a; k <= b; k++) total += power[k];
+  if (!(total > 0)) return NaN;
+  let acc = 0;
+  for (let k = a; k <= b; k++) {
+    if (acc + power[k] >= total / 2) return (k + (total / 2 - acc) / power[k] - 0.5) * df;
+    acc += power[k];
+  }
+  return NaN;
+}
+
+// ---- emg/fatigue.js ----
+
+// Local muscle fatigue slows conduction along the fibres, which compresses the
+// EMG spectrum towards low frequencies (reviewed by Cifrek et al. 2009). One
+// short squeeze gives a noisy estimate, so medians over several are compared
+// with the person's own first squeezes.
+
+class FatigueMonitor {
+  constructor({ fs = 1000, window = 8, dropToSuggestRest = 0.1 } = {}) {
+    Object.assign(this, { fs, window, dropToSuggestRest });
+    this.values = [];
+  }
+  /** Add the filtered samples of one contraction. Returns its median frequency. */
+  add(samples) {
+    if (samples.length < 128) return NaN;
+    const f = medianFrequency(powerSpectrum(samples, this.fs));
+    if (Number.isFinite(f)) this.values.push(f);
+    return f;
+  }
+  /** Relative fall of median frequency, or null while there is too little data. */
+  get drop() {
+    if (this.values.length < 2 * this.window) return null;
+    return 1 - median(this.values.slice(-this.window)) / median(this.values.slice(0, this.window));
+  }
+  get suggestRest() { return this.drop !== null && this.drop >= this.dropToSuggestRest; }
+}
+
+// ---- src/engine.js ----
+
+/** Wires sensors to the bank session. Used unchanged by the demo and by the validation. */
+class Engine {
+  constructor({ emgCalibration, eda, emgOptions, sessionOptions } = {}) {
+    this.emg = new EmgClickDetector(emgCalibration, emgOptions);
+    this.eda = eda;                       // a calibrated EdaProcessor
+    this.gaze = new GazeBinder();
+    this.fatigue = new FatigueMonitor();
+    this.session = new BankSession(sessionOptions);
+    this.t = 0;                           // ms on the EMG clock
+  }
+  look(id) { this.gaze.look(id, this.t); }
+
+  /** Push one EMG sample. Returns the detector event, annotated with what it did. */
+  pushEmg(raw) {
+    const event = this.emg.step(raw);
+    const { session } = this, before = session.screen;
+    if (event?.type === 'onset') session.onset(event.t);
+    if (event?.type === 'click' || event?.type === 'long') {
+      this.fatigue.add(event.samples);
+      // A squeeze that began before this screen appeared cannot act on it.
+      const target = event.onset > session.since ? this.gaze.targetAt(event.onset) : null;
+      event.target = target;
+      event.used = target !== null && session.select(target, this.t, {
+        kind: event.type, eda: this.eda.assess().state, emgQuality: this.emg.quality,
+      });
+    }
+    session.tick(this.t);
+    if (session.screen !== before) this.gaze.clear();
+    this.t += 1000 / this.emg.o.fs;
+    return event;
+  }
+  pushEda(x) { return this.eda.step(x); }
+}
+
+// ---- demo/main.js ----
+
+const $ = (id) => document.getElementById(id);
+const EFFORT = 0.35;
+
+const SCENARIOS = [
+  { id: 'manual', label: 'You drive', hint: 'Look: point at a button, or move to it with Tab. Squeeze: hold Space, the squeeze button or the button itself, then let go.' },
+  { id: 'normal', label: 'Ordinary transfer', hint: 'A simulated customer sends money to family.' },
+  { id: 'stress', label: 'High stress', arousal: 100, hint: 'The same transfer with a skin response far above this person\'s own baseline.' },
+  { id: 'help', label: 'Quiet call for help', hint: 'On the last screen the customer squeezes for 2 seconds instead of briefly. The screen looks the same as in any review.' },
+  { id: 'noskin', label: 'No skin response', skin: 'none', hint: 'As after a high spinal cord injury. The system says "unavailable", never "calm", and small payments still work.' },
+  { id: 'spasm', label: 'Spasms, no intention', hint: 'Random spasms while the gaze wanders. Watch the presence check stop them.' },
+];
+
+const reasonText = {
+  'presence-not-confirmed': 'Presence check not passed', 'covert-help-signal': 'Long squeeze: customer may need help',
+  'emg-quality': 'Muscle sensor problem', 'arousal-above-personal-baseline': 'Arousal above personal baseline',
+  'eda-missing-large-amount': 'No skin reading for a large amount',
+};
+const stateText = {
+  typical: 'usual for this person', elevated: 'above personal baseline', invalid: 'no valid reading', unavailable: 'unavailable for this person',
+};
+
+let engine, emgSim, edaSim, scenario = SCENARIOS[0], pilot, seed = 11;
+let looking = null, squeezeUntil = 0, holding = false, holdStart = 0, spasmUntil = 0, edaCarry = 0, message = 'waiting';
+const emgTrace = [], edaTrace = [];
+const EMG_SECONDS = 5, EDA_SECONDS = 90, STEP = 4;          // keep the peak of every 4 ms
+
+const pushSkin = () => {
+  const x = edaSim.step($('arousal').value / 100), d = engine.pushEda(x);
+  edaTrace.push({ x, t: d.t, valid: d.valid });
+  if (edaTrace.length > EDA_SECONDS * EDA_FS) edaTrace.shift();
+};
+const skipAhead = () => { for (let i = 0; i < 90 * EDA_FS; i++) pushSkin(); };
+
+function build() {
+  seed++;
+  emgSim = new EmgSimulator({ seed, units: Number($('muscle').value) });
+  edaSim = new EdaSimulator({ seed, responsive: $('skin').value !== 'none' });
+  const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+  engine = new Engine({
+    emgCalibration: calibrateEmgFromSimulator(emgSim, EFFORT), eda: calibrateEdaFromSimulator(edaSim), sessionOptions: { random },
+  });
+  edaSim.attached = $('skin').value !== 'off';
+  emgTrace.length = edaTrace.length = 0;
+  squeezeUntil = spasmUntil = 0; holding = false; looking = null; message = 'waiting';
+  pilot = { screen: null, next: 0, slot: -1, wander: 0 };
+  skipAhead();
+  draw.screen = null;
+}
+
+function choose(s) {
+  scenario = s;
+  $('arousal').value = s.arousal ?? 0; $('arousal-out').textContent = `${$('arousal').value} %`;
+  $('skin').value = s.skin ?? 'ok';
+  $('hint').textContent = s.hint;
+  for (const b of $('scenarios').children) b.setAttribute('aria-pressed', String(b.dataset.id === s.id));
+  build();
+}
+
+// The simulated customer: looks, waits, squeezes. It uses the same sensors as you.
+function drivePilot(t) {
+  const { session } = engine, p = pilot;
+  if (scenario.id === 'manual') return;
+  if (scenario.id === 'spasm') {
+    if (t > p.wander) { p.wander = t + 500 + Math.random() * 1900; const o = session.options; looking = o.length ? o[Math.floor(Math.random() * o.length)].id : null; }
+    if (t > p.next) { p.next = t + 1200 + Math.random() * 3500; spasmUntil = t + 250 + Math.random() * 500; }
+    return;
+  }
+  const want = { home: 'transfer', payee: 'family', amount: 'sar-25000', review: 'confirm', final: 'send' }[session.screen] ?? null;
+  if (session.screen !== p.screen) { p.screen = session.screen; p.next = t + 2300; p.slot = -1; looking = want; }
+  if (session.screen === 'presence') {
+    const k = session.challenge.slotAt(t);
+    if (k !== p.slot) { p.slot = k; if (session.challenge.sequence[k]) squeezeUntil = -(t + 500); }
+    if (squeezeUntil < 0 && t >= -squeezeUntil) squeezeUntil = t + 500;
+  } else if (want && t >= p.next) { squeezeUntil = t + (scenario.id === 'help' && want === 'send' ? 2000 : 480); p.next = t + 5000; }
+}
+
+function advance(ms) {
+  for (let i = 0; i < ms; i++) {
+    const t = engine.t;
+    drivePilot(t);
+    if (t % 33 < 1) engine.look(looking);
+    const on = holding || (squeezeUntil > 0 && t < squeezeUntil) || t < spasmUntil;
+    const rhythm = engine.session.screen === 'presence';
+    const e = engine.pushEmg(emgSim.step(on ? EFFORT : 0)), s = engine.emg.last;
+    if (e) message = {
+      onset: 'squeeze started', click: rhythm ? 'squeeze: part of the rhythm' : e.used ? 'short squeeze: accepted' : 'short squeeze: no target, ignored',
+      long: e.used ? 'long squeeze: accepted' : 'long squeeze: ignored', rejected: `rejected: ${e.reason}`,
+    }[e.type];
+    if (t % STEP < 1) emgTrace.push({ x: s.filtered, env: s.envelope });
+    else if (Math.abs(s.filtered) > Math.abs(emgTrace.at(-1)?.x ?? Infinity)) emgTrace.at(-1).x = s.filtered;
+    if (emgTrace.length > (EMG_SECONDS * 1000) / STEP) emgTrace.shift();
+    edaCarry += EDA_FS / 1000;
+    if (edaCarry >= 1) { edaCarry--; pushSkin(); }
+  }
+}
+
+// ---- drawing ----
+const hover = {};
+for (const id of ['emg', 'eda']) {
+  $(id).addEventListener('pointermove', (e) => { hover[id] = e.offsetX; });
+  $(id).addEventListener('pointerleave', () => { hover[id] = null; });
+}
+const css = (name) => { css.probe.style.color = `var(${name})`; return getComputedStyle(css.probe).color; };
+css.probe = document.body.appendChild(Object.assign(document.createElement('i'), { hidden: true }));
+
+function plot(id, { min, max, ticks, unit, count, series, marks = [], line, read }) {
+  const c = $(id), w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1;
+  if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const g = c.getContext('2d'), left = 44, X = (i) => left + (i / (count - 1)) * (w - left - 6), Y = (v) => 8 + (1 - (v - min) / (max - min)) * (h - 16);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  g.font = '13px system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (const t of ticks) {
+    g.strokeStyle = css('--rule'); g.lineWidth = 1; g.beginPath(); g.moveTo(left, Y(t)); g.lineTo(w, Y(t)); g.stroke();
+    g.fillStyle = css('--soft'); g.fillText(t, left - 6, Y(t));
+  }
+  for (const s of series) {
+    g.strokeStyle = css(s.color); g.lineWidth = s.width; g.globalAlpha = s.alpha ?? 1; g.lineJoin = 'round'; g.beginPath();
+    let pen = false;
+    s.values.forEach((v, i) => { if (!Number.isFinite(v)) { pen = false; return; } const x = X(count - s.values.length + i), y = Y(Math.max(min, Math.min(max, v))); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; });
+    g.stroke(); g.globalAlpha = 1;
+  }
+  if (line !== undefined) { g.setLineDash([6, 4]); g.strokeStyle = css('--s2'); g.lineWidth = 2; g.beginPath(); g.moveTo(left, Y(line)); g.lineTo(w, Y(line)); g.stroke(); g.setLineDash([]); }
+  for (const m of marks) { g.beginPath(); g.arc(X(m.i), Y(m.v), 4.5, 0, 7); g.fillStyle = css('--s2'); g.fill(); g.strokeStyle = css('--bg'); g.lineWidth = 2; g.stroke(); }
+  let i = count - 1;
+  if (hover[id] >= left) { i = Math.round(((hover[id] - left) / (w - left - 6)) * (count - 1)); g.strokeStyle = css('--soft'); g.lineWidth = 1; g.beginPath(); g.moveTo(hover[id], 4); g.lineTo(hover[id], h - 4); g.stroke(); }
+  const v = read(i);
+  $(`${id}-read`).textContent = Number.isFinite(v) ? `${v.toFixed(1)} ${unit}` : 'no data';
+}
+
+function draw() {
+  const { session } = engine;
+  if (draw.screen !== session.screen || draw.attempt !== session.attempts) {
+    draw.screen = session.screen; draw.attempt = session.attempts;
+    $('bank-title').textContent = session.title;
+    const focused = $('options').contains(document.activeElement);
+    $('options').replaceChildren(...session.options.map((o) => {
+      const b = Object.assign(document.createElement('button'), { type: 'button', textContent: o.label });
+      b.dataset.target = o.id; b.dataset.miradaNo = '';       // DeeprVoice must point here, not dwell-click
+      return b;
+    }));
+    if (scenario.id === 'manual') { looking = null; if (focused) $('options').firstElementChild?.focus(); }
+    $('slots').hidden = session.screen !== 'presence';
+    if (session.screen === 'presence') $('slots').replaceChildren(...session.challenge.sequence.map((s) => Object.assign(document.createElement('div'), { textContent: s ? 'Squeeze' : 'Rest', className: s ? 'want' : '' })));
+    $('log').replaceChildren(...(session.log.length ? session.log.toReversed().map((r) => row([r.payee, formatSar(r.amount), stateText[r.eda], r.outcome === 'complete' ? 'Sent' : 'Held for review', r.reasons.map((x) => reasonText[x]).join('; ') || 'None'])) : [row(['No transfer yet', '', '', '', ''])]));
+  }
+  for (const b of $('options').children) b.classList.toggle('gaze', b.dataset.target === looking);
+  if (session.screen === 'presence') { const k = session.challenge.slotAt(engine.t); [...$('slots').children].forEach((d, i) => d.classList.toggle('now', i === k)); }
+  $('squeeze').classList.toggle('on', engine.emg.active);
+  $('emg-state').textContent = engine.emg.quality === 'ok' ? message : 'check the electrode';
+  const a = engine.eda.assess();
+  $('eda-state').textContent = a.index === null ? stateText[a.state] : `responses per minute ${a.ratePerMin.toFixed(0)}, baseline ${a.baselinePerMin.toFixed(0)}: ${stateText[a.state]}`;
+
+  const { on } = engine.emg.c, top = Math.max(60, Math.ceil(engine.emg.c.effort / 20) * 60);
+  const n = (EMG_SECONDS * 1000) / STEP;
+  plot('emg', { min: -top, max: top, ticks: [-top, 0, top], unit: 'µV envelope', count: n, line: on, read: (i) => emgTrace[i - (n - emgTrace.length)]?.env,
+    series: [{ values: emgTrace.map((p) => p.x), color: '--soft', width: 1, alpha: 0.6 }, { values: emgTrace.map((p) => p.env), color: '--s1', width: 2 }] });
+  const ok = edaTrace.filter((p) => p.valid).map((p) => p.x), m = EDA_SECONDS * EDA_FS;
+  const lo = Math.floor(Math.min(...(ok.length ? ok : [0])) - 0.3), hi = Math.ceil(Math.max(...(ok.length ? ok : [1])) + 0.3), start = edaTrace[0]?.t ?? 0;
+  const marks = engine.eda.scrs.filter((s) => s.t >= start).map((s) => { const i = Math.round((s.t - start) * EDA_FS); return { i: i + m - edaTrace.length, v: edaTrace[i]?.x ?? lo }; });
+  plot('eda', { min: Math.max(0, lo), max: hi, ticks: [Math.max(0, lo), hi], unit: 'µS', count: m, marks, read: (i) => { const p = edaTrace[i - (m - edaTrace.length)]; return p?.valid ? p.x : NaN; },
+    series: [{ values: edaTrace.map((p) => (p.valid ? p.x : NaN)), color: '--s1', width: 2 }] });
+}
+const row = (cells) => { const tr = document.createElement('tr'); tr.append(...cells.map((c) => Object.assign(document.createElement('td'), { textContent: c }))); return tr; };
+
+// ---- input: gaze (pointer, focus or DeeprVoice) and muscle (hold) ----
+const targetOf = (el) => el?.closest?.('[data-target]')?.dataset.target ?? null;
+const manual = (fn) => (e) => { if (scenario.id === 'manual') fn(e); };
+document.addEventListener('pointermove', manual((e) => { if (e.target.id !== 'squeeze') looking = targetOf(e.target); }));
+document.addEventListener('focusin', manual((e) => { const t = targetOf(e.target); if (t) looking = t; }));
+listenToDeeprVoice(window, (x, y, errorPx) => {
+  // Forgive the tracker's own error: take the nearest button within it.
+  let best = null, reach = Math.min(80, errorPx);
+  for (const b of $('options').children) {
+    const r = b.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+    if (d <= reach) { reach = d; best = b.dataset.target; }
+  }
+  return best;
+}, manual((id) => { looking = id; }));
+
+const press = () => { if (!holding) { holding = true; holdStart = engine.t; } };
+const release = () => { if (holding) { holding = false; squeezeUntil = Math.max(squeezeUntil, holdStart + 350); } };
+$('squeeze').addEventListener('pointerdown', manual(press));
+$('options').addEventListener('pointerdown', manual((e) => { if (targetOf(e.target)) { looking = targetOf(e.target); setTimeout(press, 0); } }));
+for (const type of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(type, release);
+document.addEventListener('keydown', manual((e) => { if (e.code === 'Space' && !['SELECT', 'INPUT'].includes(e.target.tagName) && !e.target.closest('nav, #lab')) { e.preventDefault(); press(); } }));
+document.addEventListener('keyup', (e) => { if (e.code === 'Space') release(); });
+
+$('scenarios').replaceChildren(...SCENARIOS.map((s) => {
+  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: s.label });
+  b.dataset.id = s.id; b.addEventListener('click', () => choose(s)); return b;
+}));
+$('arousal').addEventListener('input', () => { $('arousal-out').textContent = `${$('arousal').value} %`; });
+$('arousal').addEventListener('change', skipAhead);
+$('skin').addEventListener('change', build);
+$('muscle').addEventListener('change', build);
+$('spasm').addEventListener('click', () => { spasmUntil = engine.t + 200 + Math.random() * 600; });
+$('bump').addEventListener('click', () => { emgSim.bump(500); edaSim.bump(3); });
+
+choose(SCENARIOS[0]);
+let last = performance.now();
+const frame = (now) => { advance(Math.min(100, Math.round(now - last))); last = now; draw(); requestAnimationFrame(frame); };
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
